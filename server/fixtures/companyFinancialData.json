@@ -1,0 +1,23 @@
+{
+  "symbol": "DEMO",
+  "company": "Demo Manufacturing",
+  "currency": "INR",
+  "unit": "crore",
+  "source": "Synthetic fixture: companyFinancialData.json",
+  "periods": [
+    {
+      "year": 2024,
+      "revenue": 100,
+      "profit": 10,
+      "debt": 30,
+      "equity": 60
+    },
+    {
+      "year": 2025,
+      "revenue": 120,
+      "profit": 18,
+      "debt": 32,
+      "equity": 80
+    }
+  ]
+}

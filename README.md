@@ -180,6 +180,24 @@ The following are outside the current scope:
 
 ---
 
+## Run the backend MVP
+
+The backend ships with a synthetic `DEMO` company fixture. It runs research, calculation, verification, and document checks in sequence before generating the PDF. The verification agent checks the arithmetic. The document check agent validates the structured report's company, periods, units, and source reference before rendering. A failed check returns HTTP 422 with findings.
+
+```bash
+cd server
+npm install
+npm start
+```
+
+In another terminal:
+
+```bash
+curl --fail -X POST http://localhost:3000/research -H 'Content-Type: application/json' -d '{"symbol":"DEMO"}' -o DEMO-equity-research.pdf
+```
+
+The sample report shows 20% revenue growth, 15% net profit margin, and a 0.40x debt-to-equity ratio. The client directory is reserved for the UI.
+
 ## Current Development Status
 
 The project is under development. Features, integrations and evaluation targets described above represent the planned system unless explicitly marked as implemented.
