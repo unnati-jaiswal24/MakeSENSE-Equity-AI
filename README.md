@@ -1,6 +1,6 @@
 # MakeSENSE Equity AI
 
-MakeSENSE is an academic equity-research demo for Indian listed companies. The backend accepts a company symbol, runs a bounded LangGraph workflow against one **synthetic** fixture (`DEMO`), checks calculated financial metrics, and returns a one-page beginner research PDF. The React app provides company discovery pages and browser-local previews, plus a separate button to request the supported backend sample PDF. It does not provide live market data, LLM-generated analysis, investment advice, or authentication.
+MakeSENSE is an academic equity-research demo for Indian listed companies. The backend accepts a company symbol, runs a bounded LangGraph workflow against one **synthetic** fixture (`DEMO`), checks calculated financial metrics, and returns a one-page beginner research PDF. The React app provides company discovery pages and browser-local previews, plus company and financial-year selection for the supported backend sample PDF. It does not provide live market data, LLM-generated analysis, investment advice, or authentication.
 
 ## Current capabilities
 
@@ -71,7 +71,7 @@ curl --fail -X POST http://localhost:3000/research \
   -o DEMO-equity-research.pdf
 ```
 
-`POST /research` accepts `{ "symbol": "DEMO" }` or a supported query containing `DEMO`. Unknown symbols return 404; invalid input returns 400; unsupported intents and validation failures return a structured error response. The PDF contains a synthetic-data disclaimer.
+`POST /research` accepts `{ "symbol": "DEMO" }` or a supported query containing `DEMO`. Pass an optional integer `financialYear` (2023, 2024, or 2025) to choose the ending year. Requests without a year use the latest fixture year. Unknown symbols return 404; invalid input returns 400; unsupported intents and validation failures return a structured error response. The PDF contains a synthetic-data disclaimer.
 
 ## Tests and evaluation
 

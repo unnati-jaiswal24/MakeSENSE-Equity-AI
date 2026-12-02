@@ -1,198 +1,150 @@
 const PDFDocument = require('pdfkit')
 
-const PAGE_WIDTH = 595.28
-const PAGE_HEIGHT = 841.89
-const M = 34
-const W = PAGE_WIDTH - M * 2
-const C = {
-  navy: '#10223D', blue: '#365F9D', ink: '#17253A', muted: '#526176',
-  pale: '#F2F6FA', line: '#D8E1EC', positive: '#26745A', warning: '#9B6221', white: '#FFFFFF',
+const width = 595.28
+const height = 841.89
+const left = 37
+const content = width - 2 * left
+const color = {
+  black: '#050505', ink: '#F2F2F2', muted: '#B7B7B7', line: '#292929',
+  blue: '#23518D', green: '#3A8447', mint: '#6ACB85', amber: '#F1A468',
+  positive: '#0B1A13', caution: '#1A130A',
 }
-const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
-const currency = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 })
+const percent = value => value === null ? 'Unavailable' : `${value > 0 ? '+' : ''}${number.format(value)}%`
+const amount = value => `INR ${number.format(value)} Cr`
+const fy = year => `FY${String(year).slice(-2)}`
+const change = (a, b) => a ? (b - a) / a * 100 : null
 
-function isDemo(report) {
-  return /synthetic fixture/i.test(report.source || '')
-}
-
-function fmt(value, digits = 1) {
-  if (value === null || value === undefined || !Number.isFinite(value)) return 'Unavailable'
-  return `${Number(value).toFixed(digits)}%`
-}
-
-function amount(value, unit = 'Cr') {
-  return `INR ${number.format(value)} ${unit}`
+function text(doc, value, x, y, options = {}) {
+  const { size = 9, fill = color.ink, bold = false, w = content } = options
+  doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size).fillColor(fill)
+    .text(value, x, y, { width: w, lineGap: 2 })
 }
 
-function write(doc, value, x, y, options = {}) {
-  const { size = 8, color = C.ink, bold = false, width = W, height, align = 'left' } = options
-  doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size).fillColor(color)
-  const measured = doc.heightOfString(String(value), { width, lineGap: 1.4, align })
-  if (height && measured > height + 0.2) throw new Error(`PDF text does not fit: ${String(value).slice(0, 60)}`)
-  doc.text(String(value), x, y, { width, height, lineGap: 1.4, align })
-  return measured
+function divider(doc, y) {
+  doc.moveTo(left, y).lineTo(width - left, y).lineWidth(0.55).stroke(color.line)
 }
 
-function label(doc, title, y, detail = '') {
-  write(doc, title.toUpperCase(), M, y, { size: 8, color: C.blue, bold: true, width: 350 })
-  if (detail) write(doc, detail, PAGE_WIDTH - M - 190, y, { size: 7, color: C.muted, width: 190, align: 'right' })
+function section(doc, label, y) {
+  divider(doc, y)
+  text(doc, label, left, y + 10, { bold: true, size: 10 })
 }
 
-function pill(doc, value, x, y, width) {
-  doc.roundedRect(x, y, width, 19, 9).fill('#EAF0F7')
-  write(doc, value, x + 7, y + 5, { size: 7, color: C.navy, bold: true, width: width - 14, align: 'center' })
+function badge(doc, label, x, y, w, positive) {
+  doc.roundedRect(x, y, w, 14, 6).fill(positive ? color.positive : color.caution)
+  text(doc, label, x + 6, y + 3, { size: 7, bold: true, fill: positive ? color.mint : color.amber, w: w - 10 })
 }
 
-function metricCard(doc, x, y, w, title, main, sub) {
-  doc.roundedRect(x, y, w, 58, 7).fill(C.pale).stroke(C.line)
-  write(doc, title.toUpperCase(), x + 10, y + 8, { size: 6.6, color: C.muted, bold: true, width: w - 20 })
-  write(doc, main, x + 10, y + 21, { size: 12, color: C.navy, bold: true, width: w - 20 })
-  write(doc, sub, x + 10, y + 41, { size: 6.5, color: C.muted, width: w - 20 })
-}
-
-function drawChart(doc, periods, y) {
-  const chartX = M + 5
-  const chartY = y + 14
-  const chartW = W - 10
-  const chartH = 67
-  const values = periods.flatMap(p => [p.revenue, p.profit])
-  const max = Math.max(...values, 1) * 1.16
-  const baseY = chartY + chartH
-  const topY = chartY + 3
-  const plotH = baseY - topY
-  // Light guides and labels keep the compact chart readable without a second axis.
-  for (let i = 0; i <= 2; i += 1) {
-    const gy = topY + (plotH * i / 2)
-    doc.moveTo(chartX + 36, gy).lineTo(chartX + chartW - 3, gy).lineWidth(0.5).stroke(C.line)
-    write(doc, number.format(max * (1 - i / 2)), chartX, gy - 3, { size: 5.5, color: C.muted, width: 32, align: 'right' })
+function chart(doc, periods) {
+  const x = left + 52
+  const top = 334
+  const plotHeight = 106
+  const bottom = top + plotHeight
+  const plotWidth = content - 55
+  const values = periods.flatMap(period => [period.revenue, period.profit])
+  const minimum = Math.min(0, ...values)
+  const maximum = Math.max(0, ...values)
+  const step = Math.ceil((maximum - minimum || 4) / 4)
+  const axisMin = Math.floor(minimum / step) * step
+  const rows = Math.ceil((maximum - axisMin || 4) / step)
+  const yOf = value => bottom - ((value - axisMin) / (rows * step)) * plotHeight
+  const zero = yOf(0)
+  for (let i = 0; i <= rows; i++) {
+    const value = axisMin + i * step
+    const y = yOf(value)
+    doc.moveTo(x, y).lineTo(x + plotWidth, y).lineWidth(0.45).stroke(color.line)
+    text(doc, number.format(value), left + 3, y - 4, { size: 7, fill: color.muted, w: 48 })
   }
-  const groupW = (chartW - 42) / periods.length
-  periods.forEach((p, i) => {
-    const center = chartX + 42 + groupW * (i + 0.5)
-    const barW = 25
-    const revenueH = Math.max(1, p.revenue / max * plotH)
-    const profitH = Math.max(1, p.profit / max * plotH)
-    doc.roundedRect(center - barW - 3, baseY - revenueH, barW, revenueH, 2).fill(C.blue)
-    doc.roundedRect(center + 3, baseY - profitH, barW, profitH, 2).fill('#82A7CE')
-    write(doc, `FY ${p.year}`, center - groupW / 2, baseY + 3, { size: 6.3, color: C.muted, width: groupW, align: 'center' })
+  const group = plotWidth / periods.length
+  const barWidth = Math.min(58, group * 0.36)
+  periods.forEach((period, index) => {
+    const center = x + group * (index + 0.5)
+    for (const [value, barX, fill] of [[period.revenue, center - barWidth - 2, color.blue], [period.profit, center + 2, color.green]]) {
+      const y = yOf(value)
+      const barHeight = Math.abs(y - zero)
+      if (barHeight) doc.roundedRect(barX, Math.min(y, zero), barWidth, barHeight, Math.min(4, barHeight / 2)).fill(fill)
+    }
+    text(doc, fy(period.year), center - 12, bottom + 6, { size: 8, w: 54 })
   })
-  doc.roundedRect(M + 5, y + 4, 7, 7, 2).fill(C.blue)
-  write(doc, 'Revenue', M + 16, y + 3, { size: 6.5, color: C.muted, width: 53 })
-  doc.roundedRect(M + 73, y + 4, 7, 7, 2).fill('#82A7CE')
-  write(doc, 'Net profit', M + 84, y + 3, { size: 6.5, color: C.muted, width: 64 })
-  write(doc, 'INR crore', PAGE_WIDTH - M - 80, y + 3, { size: 6.5, color: C.muted, width: 80, align: 'right' })
+  for (const [offset, fill, label] of [[0, color.blue, 'Revenue'], [78, color.green, 'Net profit']]) {
+    const legendX = width / 2 - 72 + offset
+    doc.circle(legendX, 468, 3).fill(fill)
+    text(doc, label, legendX + 8, 464, { size: 8, fill: color.muted, w: 70 })
+  }
 }
 
-function textBox(doc, x, y, w, h, title, lines, tone = C.positive) {
-  doc.roundedRect(x, y, w, h, 7).fill(C.pale).stroke(C.line)
-  write(doc, title, x + 10, y + 8, { size: 7.2, bold: true, color: tone, width: w - 20 })
-  const content = lines.map(line => `• ${line}`).join('\n')
-  write(doc, content, x + 10, y + 23, { size: 6.7, color: C.ink, width: w - 20, height: h - 28 })
+function list(doc, items, x, y, w, numbered = false) {
+  items.forEach((item, index) => {
+    text(doc, `${numbered ? index + 1 + '.' : '•'}  ${item}`, x, y + index * 12, { size: 8.5, w })
+  })
 }
 
-function onePageReport(doc, report) {
-  const [previous, current] = report.periods
-  const metrics = report.metrics || {}
-  const demo = isDemo(report)
-  const changeDebt = metrics.debtChange
-  const changeDebtPct = metrics.debtChangePercent
-  const revenueChange = metrics.revenueGrowth
-  const profitChange = metrics.profitGrowth
-  const positive = []
-  const risks = []
-  if (Number.isFinite(revenueChange)) positive.push(`Revenue ${revenueChange >= 0 ? 'grew' : 'fell'} ${Math.abs(revenueChange).toFixed(1)}% year over year.`)
-  if (Number.isFinite(profitChange)) positive.push(`Net profit ${profitChange >= 0 ? 'grew' : 'fell'} ${Math.abs(profitChange).toFixed(1)}% year over year.`)
-  if (Number.isFinite(metrics.profitMargin)) positive.push(`Latest net profit margin: ${metrics.profitMargin.toFixed(1)}%.`)
-  if (Number.isFinite(changeDebt)) risks.push(`Debt ${changeDebt > 0 ? 'rose' : changeDebt < 0 ? 'fell' : 'was unchanged'} by ${amount(Math.abs(changeDebt))}${Number.isFinite(changeDebtPct) ? ` (${Math.abs(changeDebtPct).toFixed(1)}%)` : ''}.`)
-  risks.push('Valuation, cash flow and industry benchmarks are not supplied.')
-  if (demo) risks.push('Illustrative fixture only; it is not actual company data.')
-  const signs = positive.length ? positive.slice(0, 3) : ['No positive trend can be established from these periods.']
+function render(doc, report) {
+  const { periods, metrics } = report
+  const current = periods.at(-1)
+  const first = periods[0]
+  const debtLabel = metrics.debtChange < 0 ? 'Reduced' : metrics.debtChange > 0 ? 'Increased' : 'Unchanged'
+  const favorable = metrics.revenueGrowth > 0 && metrics.profitGrowth > 0 && metrics.debtChange < 0
 
-  // Header
-  doc.rect(0, 0, PAGE_WIDTH, 96).fill(C.navy)
-  write(doc, 'MAKESENSE EQUITY AI · BEGINNER RESEARCH', M, 19, { size: 8.2, color: '#C9D9EC', bold: true, width: 355 })
-  if (demo) pill(doc, 'DEMO DATA', PAGE_WIDTH - M - 100, 16, 100)
-  write(doc, report.company, M, 39, { size: 21, color: C.white, bold: true, width: 365 })
-  write(doc, `${report.symbol}  ·  ${report.industry || 'Industry not provided'}  ·  FY ${previous.year}–${current.year}`, M, 68,
-    { size: 8, color: '#D5E0ED', width: W })
-  write(doc, 'A simple guide to understanding this company before considering an investment.', M, 105, { size: 8, color: C.muted, width: W })
+  doc.rect(0, 0, width, height).fill(color.black)
+  doc.roundedRect(27, 10, width - 54, height - 20, 9).lineWidth(0.7).stroke(color.line)
+  text(doc, 'MAKESENSE EQUITY AI · BEGINNER RESEARCH', left, 22, { size: 8, fill: color.muted })
+  badge(doc, 'DEMO DATA', width - left - 65, 19, 65, false)
+  text(doc, report.company, left, 40, { size: 19, bold: true })
+  text(doc, `${report.symbol} · ${report.industry || 'Company research'} · Illustrative ${fy(first.year)}–${fy(current.year)}`, left, 64, { fill: color.muted, size: 8 })
+  text(doc, 'A simple guide to understanding this company before considering an investment.', left, 81)
 
-  // 01: what the business does and report identity
-  label(doc, '01  What does this company do?', 124)
-  const overview = `${report.overview} The source does not identify its customers or provide further industry details.`
-  write(doc, overview, M, 138, { size: 7.5, color: C.ink, width: W, height: 26 })
-  pill(doc, `NSE ${report.quotes.find(q => q.exchange === 'NSE')?.identifier || 'Unavailable'}`, M, 169, 150)
-  pill(doc, `BSE ${report.quotes.find(q => q.exchange === 'BSE')?.identifier || 'Unavailable'}`, M + 158, 169, 150)
-  const nse = report.quotes.find(q => q.exchange === 'NSE')
-  write(doc, `Latest available close: ${nse ? `INR ${currency.format(nse.close)}` : 'Unavailable'} per share · ${report.quoteDate || 'Date unavailable'}`,
-    PAGE_WIDTH - M - 205, 174, { size: 6.5, color: C.muted, width: 205, align: 'right' })
+  section(doc, '01 · What does this company do?', 105)
+  text(doc, report.overview, left, 135, { w: content - 12 })
 
-  // 02: current values and their period changes
-  label(doc, '02  How financially healthy is it?', 199, `Latest period · INR ${report.unit}`)
-  const gap = 9
-  const cardW = (W - gap * 2) / 3
-  metricCard(doc, M, 213, cardW, 'Revenue · FY ' + current.year, amount(current.revenue), `Year-on-year change: ${fmt(revenueChange)}`)
-  metricCard(doc, M + cardW + gap, 213, cardW, 'Net profit · FY ' + current.year, amount(current.profit), `Year-on-year change: ${fmt(profitChange)}`)
-  const debtSub = Number.isFinite(changeDebt)
-    ? `Change: ${changeDebt >= 0 ? '+' : '−'}${amount(Math.abs(changeDebt))}${Number.isFinite(changeDebtPct) ? ` (${changeDebtPct >= 0 ? '+' : '−'}${Math.abs(changeDebtPct).toFixed(1)}%)` : ''}`
-    : 'Change: unavailable'
-  metricCard(doc, M + 2 * (cardW + gap), 213, cardW, 'Total debt · FY ' + current.year, amount(current.debt), debtSub)
-  write(doc, 'What does this tell us?', M, 278, { size: 7.1, color: C.blue, bold: true, width: 150 })
-  const summary = `Sales changed ${fmt(revenueChange)} and profit changed ${fmt(profitChange)}. The latest profit margin is ${fmt(metrics.profitMargin)}; this is profit kept from each 100 of revenue, before comparison with peers.`
-  write(doc, summary, M + 130, 278, { size: 6.8, color: C.muted, width: W - 130, height: 20 })
-
-  // 03: chart and calculated findings
-  label(doc, '03  Is the company growing?', 306, 'Available financial years · INR crore')
-  drawChart(doc, [previous, current], 318)
-  const faster = Number.isFinite(profitChange) && Number.isFinite(revenueChange)
-    ? `Profit grew ${Math.abs(profitChange - revenueChange).toFixed(1)} percentage points ${profitChange >= revenueChange ? 'faster' : 'slower'} than revenue.`
-    : 'Profit growth relative to revenue is unavailable.'
-  write(doc, `Calculated findings: Revenue ${fmt(revenueChange)}; net profit ${fmt(profitChange)}; ${faster}`,
-    M, 407, { size: 6.7, color: C.muted, width: W, height: 13 })
-
-  // 04: balanced evidence and checks
-  label(doc, '04  What are the positive signs and risks?', 431)
-  const boxGap = 10
-  const boxW = (W - boxGap) / 2
-  textBox(doc, M, 444, boxW, 66, 'Positive signs · based on the figures', signs, C.positive)
-  textBox(doc, M + boxW + boxGap, 444, boxW, 66, 'Risks / missing information', risks, C.warning)
-
-  // 05: a cautious non-advisory outcome; no LLM is connected in this project.
-  label(doc, '05  AI Investment Outlook', 525)
-  doc.roundedRect(M, 538, W, 61, 8).fill('#EAF0F7').stroke(C.line)
-  write(doc, 'INSUFFICIENT DATA', M + 12, 549, { size: 10, color: C.navy, bold: true, width: 145 })
-  write(doc, 'This report uses synthetic sample figures and has no connected LLM, live market feed, valuation, cash-flow or industry comparison. No investment conclusion can be supported.',
-    M + 165, 548, { size: 7, color: C.ink, width: W - 177, height: 39 })
-  write(doc, 'Assessment: Available figures are too limited and synthetic to support an investment conclusion.', M + 12, 582,
-    { size: 6.2, color: C.muted, width: W - 24 })
-
-  // 06: beginner questions to guide further research
-  label(doc, '06  What should a beginner check next?', 614)
-  const questions = [
-    'Is the current share price reasonable compared with its earnings?',
-    'Can the company maintain its profit growth?',
-    'Does it have a strong position against competitors?',
-    'Are there any major risks in its industry?',
+  section(doc, '02 · How financially healthy is it?', 168)
+  const metricsRow = [
+    [`${fy(current.year)} Revenue`, amount(current.revenue), percent(metrics.revenueGrowth), metrics.revenueGrowth > 0],
+    [`${fy(current.year)} Profit`, amount(current.profit), percent(metrics.profitGrowth), metrics.profitGrowth > 0],
+    ['Total debt', amount(current.debt), debtLabel, metrics.debtChange < 0],
   ]
-  const qGap = 10
-  const qW = (W - qGap) / 2
-  questions.forEach((question, i) => {
-    const row = Math.floor(i / 2)
-    const col = i % 2
-    const x = M + col * (qW + qGap)
-    const y = 629 + row * 28
-    doc.roundedRect(x, y, qW, 22, 5).fill(C.pale).stroke(C.line)
-    write(doc, `${i + 1}. ${question}`, x + 8, y + 7, { size: 6.8, color: C.ink, width: qW - 16 })
+  metricsRow.forEach(([label, value, detail, positive], index) => {
+    const x = left + 5 + index * content / 3
+    text(doc, label, x, 200, { size: 8.5, fill: color.muted, w: content / 3 - 10 })
+    text(doc, value, x, 214, { size: 12, bold: true, w: content / 3 - 10 })
+    badge(doc, detail, x, 231, 68, positive)
   })
+  text(doc, 'What does this tell us?', left, 253, { bold: true })
+  text(doc, `Year over year, revenue changed ${percent(metrics.revenueGrowth)}, net profit ${percent(metrics.profitGrowth)}, and debt ${percent(metrics.debtChangePercent)}.`, left, 268)
 
-  // Footer: source and method, with the required sample-data disclaimer verbatim.
-  doc.moveTo(M, 694).lineTo(PAGE_WIDTH - M, 694).lineWidth(0.7).stroke(C.line)
-  write(doc, `Method: Python calculated growth and profit margin from FY ${previous.year}–${current.year}. Source: ${report.source}. ${demo ? 'Figures are synthetic.' : 'Figures are from the stated source.'} AI interpretation: not performed; this project has no connected LLM.`,
-    M, 702, { size: 6.2, color: C.muted, width: W, height: 17 })
-  write(doc, 'Financial figures and findings are illustrative and do not represent actual company information.',
-    M, 723, { size: 6.4, color: C.navy, bold: true, width: W })
-  write(doc, 'Limitations: no verified customers, valuation, cash-flow detail, industry benchmarks or live data. Educational research only; not a buy or sell recommendation.',
-    M, 735, { size: 6, color: C.muted, width: W })
+  section(doc, '03 · Is the company growing?', 290)
+  text(doc, 'Illustrative financial figures, INR crore.', left, 313, { size: 8, fill: color.muted })
+  chart(doc, periods)
+  list(doc, [
+    `Revenue change from ${fy(first.year)} to ${fy(current.year)}: ${percent(change(first.revenue, current.revenue))}.`,
+    `Net profit change over the same period: ${percent(change(first.profit, current.profit))}.`,
+    `Latest profit margin: ${percent(metrics.profitMargin).replace('+', '')}.`,
+  ], left + 5, 485, content - 10)
+
+  section(doc, '04 · What are the positive signs and risks?', 527)
+  const positives = [
+    metrics.revenueGrowth > 0 && 'Growing revenue',
+    metrics.profitGrowth > 0 && 'Rising net profit',
+    metrics.debtChange < 0 && 'Declining debt',
+  ].filter(Boolean)
+  const panel = (x, fill, label, items, positive) => {
+    const w = (content - 8) / 2
+    doc.roundedRect(x, 554, w, 65, 6).fill(fill)
+    badge(doc, label, x + 7, 560, 105, positive)
+    list(doc, items, x + 9, 580, w - 18)
+  }
+  panel(left, color.positive, 'Positive signs', positives.length ? positives : ['No improvement in the displayed metrics'], true)
+  panel(left + (content + 8) / 2, color.caution, 'Risks to investigate', ['Industry competition', 'Sustainability of growth', 'Valuation and cash flow unavailable'], false)
+
+  section(doc, '05 · Investment Outlook', 630)
+  doc.roundedRect(left, 657, content, 56, 6).fill(color.positive)
+  text(doc, favorable ? 'Cautiously positive sample trend' : 'More evidence needed', left + 9, 665, { bold: true, fill: color.mint, w: content - 18 })
+  text(doc, 'Assessment: Illustrated figures alone cannot support an investment decision. Check valuation, cash flow, and competitive position using company filings.', left + 9, 680, { size: 8, w: content - 18 })
+
+  section(doc, '06 · What should a beginner check next?', 723)
+  list(doc, ['Is the current share price reasonable compared with earnings?', 'Can the company maintain its profit growth?', 'How does it compare with competitors?', 'What are the major risks in its industry?'], left, 748, content, true)
+  divider(doc, 799)
+  text(doc, 'Method: Ratios calculated from synthetic fixture data. Outlook is rules-based, not live AI analysis. Educational example only, not investment advice.', left, 807, { size: 7, fill: color.muted })
 }
 
 module.exports = function pdfGenerator(report) {
@@ -202,12 +154,7 @@ module.exports = function pdfGenerator(report) {
     doc.on('data', chunk => chunks.push(chunk))
     doc.once('error', reject)
     doc.once('end', () => resolve(Buffer.concat(chunks)))
-    try {
-      onePageReport(doc, report)
-      doc.end()
-    } catch (error) {
-      doc.end()
-      reject(error)
-    }
+    render(doc, report)
+    doc.end()
   })
 }

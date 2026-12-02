@@ -9,6 +9,10 @@ router.post('/', async (req, res) => {
   try {
     const inputSymbol = req.body?.symbol
     const inputQuery = req.body?.query
+    const financialYear = req.body?.financialYear
+    if (financialYear !== undefined && (!Number.isInteger(financialYear) || financialYear < 1900 || financialYear > 2100)) {
+      return res.status(400).json({ error: 'Financial year must be a four-digit ending year.' })
+    }
     if (inputSymbol !== undefined && typeof inputSymbol !== 'string') {
       return res.status(400).json({ error: 'Company symbol must be text' })
     }
@@ -16,7 +20,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Research query must be text' })
     }
     const symbol = (inputSymbol || '').trim().toUpperCase()
-    const result = await runResearchWorkflow({ symbol, query: inputQuery || '' })
+    const result = await runResearchWorkflow({ symbol, query: inputQuery || '', financialYear })
     if (result.status !== 'success') {
       const message = result.error || 'Research request could not be completed.'
       const status = message.includes('unavailable in fixture') ? 404
@@ -30,7 +34,7 @@ router.post('/', async (req, res) => {
       return res.status(422).json({ stage: 'document_check', findings: check.findings })
     }
     const pdf = await pdfGenerator(report)
-    return res.attachment(`${report.symbol}-equity-research.pdf`).type('application/pdf').send(pdf)
+    return res.attachment(financialYear ? `${report.symbol}-FY${financialYear}-equity-research.pdf` : `${report.symbol}-equity-research.pdf`).type('application/pdf').send(pdf)
   } catch (error) {
     console.error('Research request failed:', error.message)
     return res.status(503).json({ error: 'Research workflow is temporarily unavailable.' })

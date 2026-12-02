@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwind()],
     server: {
       proxy: {
-        '/research': {
+        '/api/research': {
           target: env.VITE_BACKEND_URL || 'http://localhost:3000',
           changeOrigin: true,
         },

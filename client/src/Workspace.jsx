@@ -123,10 +123,13 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
   )
 }
 
-function BackendSampleReport() {
+function BackendSampleReport({ symbol, financialYear }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [pdf, setPdf] = useState(null)
+  const pending = useRef(null)
+
+  useEffect(() => () => pending.current?.abort(), [])
 
   useEffect(() => {
     const url = pdf?.url
@@ -134,16 +137,19 @@ function BackendSampleReport() {
   }, [pdf?.url])
 
   async function generatePdf() {
+    const request = new AbortController()
+    pending.current = request
     setLoading(true)
     setError('')
     setPdf(null)
     try {
-      const response = await requestResearchPdf({ symbol: 'DEMO' })
+      const response = await requestResearchPdf({ symbol, financialYear, signal: request.signal })
+      if (request.signal.aborted) return
       setPdf({ ...response, url: URL.createObjectURL(response.blob) })
     } catch (failure) {
-      setError(failure.message || 'The backend sample report could not be generated.')
+      if (!request.signal.aborted) setError(failure.message || 'The report could not be generated.')
     } finally {
-      setLoading(false)
+      if (!request.signal.aborted) setLoading(false)
     }
   }
 
@@ -151,17 +157,17 @@ function BackendSampleReport() {
     <section className="card backend-sample-report" aria-labelledby="backend-sample-heading">
       <div>
         <span className="eyebrow">Backend integration</span>
-        <h2 id="backend-sample-heading">Try the backend PDF workflow</h2>
-        <p>This calls the existing research API with its supported DEMO fixture. The financial data is synthetic and separate from local previews.</p>
+        <h2 id="backend-sample-heading">One-page PDF report</h2>
+        <p>Generate an A4 report for the selected financial year using clearly labeled sample data.</p>
       </div>
       <button className="button" type="button" onClick={generatePdf} disabled={loading}>
-        {loading ? 'Generating sample PDF…' : 'Generate backend sample PDF'}
+        {loading ? 'Generating sample PDF…' : 'Generate Report'}
       </button>
       {loading && <p role="status">Waiting for the backend research workflow…</p>}
       {error && <ErrorState>{error}</ErrorState>}
       {pdf && (
         <div className="backend-pdf-result" aria-live="polite">
-          <p>Backend PDF generated from the synthetic DEMO fixture.</p>
+          <p>Your one-page report is ready.</p>
           <a className="text-link" href={pdf.url} target="_blank" rel="noreferrer">
             <ExternalLink size={16} /> Open PDF
           </a>
@@ -337,8 +343,7 @@ export function Research() {
       <div className="eyebrow">Research workspace</div>
       <h1>{run ? 'Research workflow preview' : 'Company Research'}</h1>
       <DemoNotice>
-        <strong>Mock mode.</strong> This preview uses fictional financials. It
-        does not retrieve filings, run AI analysis or verify findings.
+        <strong>Mock mode.</strong> Financials are fictional. The Demo Manufacturing PDF checks fixture calculations before rendering. Listed-company previews run locally.
       </DemoNotice>
       {run ? (
         <section className="card form-card">
@@ -380,6 +385,7 @@ export function Research() {
           className="card form-card"
           onSubmit={(event) => {
             event.preventDefault()
+            if (ticker === 'DEMO') return
             setActive(-1)
             setRun({
               ticker,
@@ -406,6 +412,7 @@ export function Research() {
               onChange={(event) => setTicker(event.target.value)}
             >
               <option value="">Choose a company</option>
+              <option value="DEMO">Demo Manufacturing (DEMO)</option>
               {companies.map((company) => (
                 <option key={company.ticker} value={company.ticker}>
                   {company.name} ({company.ticker})
@@ -425,7 +432,7 @@ export function Research() {
                 ))}
               </select>
             </label>
-            <label>
+            {ticker !== 'DEMO' && <label>
               Reporting basis
               <select
                 value={basis}
@@ -434,9 +441,9 @@ export function Research() {
                 <option>Consolidated</option>
                 <option>Standalone</option>
               </select>
-            </label>
+            </label>}
           </div>
-          <fieldset>
+          {ticker !== 'DEMO' && <fieldset>
             <legend>
               Competitors <span>(optional)</span>
             </legend>
@@ -462,13 +469,19 @@ export function Research() {
                   </label>
                 ))}
             </div>
-          </fieldset>
-          <button className="button" disabled={!ticker}>
-            Create Research Preview <ArrowRight size={17} />
-          </button>
+          </fieldset>}
+          {ticker === 'DEMO' ? (
+            <BackendSampleReport key={year} symbol={ticker} financialYear={Number(year.slice(3, 7)) + 1} />
+          ) : (
+            <>
+              <button className="button" disabled={!ticker}>
+                Create Research Preview <ArrowRight size={17} />
+              </button>
+              <p>PDF generation is available for Demo Manufacturing. Listed companies currently support a browser preview.</p>
+            </>
+          )}
         </form>
       )}
-      <BackendSampleReport />
     </>
   )
 }

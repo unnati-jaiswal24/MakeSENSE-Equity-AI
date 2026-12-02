@@ -14,6 +14,7 @@ FIXTURE_PATH = Path(__file__).resolve().parents[1] / "fixtures" / "companyFinanc
 class ResearchState(TypedDict, total=False):
     symbol: str
     query: str
+    financial_year: int | None
     intent: str
     company_data: dict[str, Any]
     report: dict[str, Any]
@@ -70,15 +71,23 @@ def retrieve_company(state: ResearchState) -> ResearchState:
         return {"status": "error", "error": "The local demo fixture is unavailable or invalid.", "execution_log": _record(state, "retrieve_company", "fixture_error")}
     if state.get("symbol") != fixture.get("symbol"):
         return {"status": "error", "error": "Company unavailable in fixture data.", "execution_log": _record(state, "retrieve_company", "not_found")}
-    return {"company_data": fixture, "execution_log": _record(state, "retrieve_company", "fixture_match")}
+    periods = fixture.get("periods", [])
+    selected_year = state.get("financial_year")
+    if selected_year is None and periods:
+        selected_year = periods[-1]["year"]
+    index = next((i for i, period in enumerate(periods) if period["year"] == selected_year), -1)
+    if index < 1:
+        return {"status": "error", "error": "Financial year unavailable in fixture data.", "execution_log": _record(state, "retrieve_company", "year_not_found")}
+    data = {**fixture, "periods": periods[max(0, index - 2):index + 1]}
+    return {"company_data": data, "execution_log": _record(state, "retrieve_company", "fixture_match")}
 
 
 def calculate_metrics(state: ResearchState) -> ResearchState:
     data = state.get("company_data", {})
     periods = data.get("periods", [])
-    if len(periods) != 2:
+    if len(periods) not in (2, 3):
         return {"status": "error", "error": "Two financial periods are required for this calculation.", "execution_log": _record(state, "calculate_metrics", "missing_periods")}
-    previous, current = periods
+    previous, current = periods[-2:]
     try:
         revenue_growth = _percentage_change(previous["revenue"], current["revenue"])
         profit_growth = _percentage_change(previous["profit"], current["profit"])
@@ -107,12 +116,12 @@ def verify_report(state: ResearchState) -> ResearchState:
     periods = report.get("periods", [])
     metrics = report.get("metrics", {})
     findings: list[str] = []
-    if len(periods) != 2 or not all(isinstance(p.get(k), (int, float)) for p in periods for k in ("revenue", "profit", "debt", "equity")):
-        findings.append("Expected two complete numeric financial periods.")
+    if len(periods) not in (2, 3) or not all(isinstance(p.get(k), (int, float)) and math.isfinite(p[k]) for p in periods for k in ("revenue", "profit", "debt", "equity")):
+        findings.append("Expected two or three complete numeric financial periods.")
     if report.get("source") != "Synthetic fixture: companyFinancialData.json":
         findings.append("Source is not identified as the synthetic demo fixture.")
-    if len(periods) == 2 and not findings:
-        previous, current = periods
+    if not findings:
+        previous, current = periods[-2:]
         expected = {
             "revenueGrowth": _percentage_change(previous["revenue"], current["revenue"]),
             "profitGrowth": _percentage_change(previous["profit"], current["profit"]),
@@ -167,5 +176,5 @@ def build_graph():
     return graph.compile()
 
 
-def run_research(symbol: str = "", query: str = "") -> ResearchState:
-    return build_graph().invoke({"symbol": symbol, "query": query}, config={"recursion_limit": 20})
+def run_research(symbol: str = "", query: str = "", financial_year: int | None = None) -> ResearchState:
+    return build_graph().invoke({"symbol": symbol, "query": query, "financial_year": financial_year}, config={"recursion_limit": 20})

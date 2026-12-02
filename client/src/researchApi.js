@@ -1,4 +1,4 @@
-const endpoint = '/research'
+const endpoint = '/api/research'
 
 async function readError(response) {
   try {
@@ -11,13 +11,14 @@ async function readError(response) {
   }
 }
 
-export async function requestResearchPdf({ symbol, query = '' }) {
+export async function requestResearchPdf({ symbol, query = '', financialYear, signal }) {
   let response
   try {
     response = await fetch(endpoint, {
       method: 'POST',
+      signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/pdf, application/json' },
-      body: JSON.stringify({ symbol, query }),
+      body: JSON.stringify({ symbol, query, financialYear }),
     })
   } catch {
     throw new Error('Could not reach the research API. Check that the backend is running.')
