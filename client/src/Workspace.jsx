@@ -95,7 +95,7 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
   if (!reports.length)
     return (
       <EmptyState title={title}>
-        <p>{description ?? 'Start a demo analysis to see your first report.'}</p>
+        <p>{description ?? 'Start a sample analysis to see your first report.'}</p>
         <ButtonLink to="/research">Start Research</ButtonLink>
       </EmptyState>
     )
@@ -106,7 +106,7 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
         <article className="card report-list-card" key={report.id}>
           <span className="pill">
             {report.mode === 'demo'
-              ? 'Demo Preview'
+              ? 'Sample Preview'
               : isVerified(report) ? 'Backend verified' : 'Unverified'}
           </span>
           <h3>{report.company.name}</h3>
@@ -127,6 +127,7 @@ function BackendSampleReport({ symbol, financialYear }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [pdf, setPdf] = useState(null)
+  const [theme, setTheme] = useState('dark')
   const pending = useRef(null)
 
   useEffect(() => () => pending.current?.abort(), [])
@@ -143,7 +144,7 @@ function BackendSampleReport({ symbol, financialYear }) {
     setError('')
     setPdf(null)
     try {
-      const response = await requestResearchPdf({ symbol, financialYear, signal: request.signal })
+      const response = await requestResearchPdf({ symbol, financialYear, theme, signal: request.signal })
       if (request.signal.aborted) return
       setPdf({ ...response, url: URL.createObjectURL(response.blob) })
     } catch (failure) {
@@ -160,6 +161,21 @@ function BackendSampleReport({ symbol, financialYear }) {
         <h2 id="backend-sample-heading">One-page PDF report</h2>
         <p>Generate an A4 report for the selected financial year using clearly labeled sample data.</p>
       </div>
+      <label>
+        PDF theme
+        <select
+          value={theme}
+          disabled={loading}
+          onChange={(event) => {
+            setTheme(event.target.value)
+            setError('')
+            setPdf(null)
+          }}
+        >
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
       <button className="button" type="button" onClick={generatePdf} disabled={loading}>
         {loading ? 'Generating sample PDF…' : 'Generate Report'}
       </button>
@@ -193,8 +209,8 @@ export function Dashboard({ view = 'overview' }) {
       <>
         <h1>Settings</h1>
         <DemoNotice>
-          Demo history and saved reports are stored in this browser. Sign-in and
-          account settings are unavailable in demo mode.
+          Sample report history and saved reports are stored in this browser. Sign-in and
+          account settings are unavailable in the sample workspace.
         </DemoNotice>
       </>
     )
@@ -225,7 +241,7 @@ export function Dashboard({ view = 'overview' }) {
 
   return (
     <div className="dashboard-overview">
-      <div className="eyebrow">Demo workspace</div>
+      <div className="eyebrow">Sample workspace</div>
       <h1>Welcome to Your Research Workspace</h1>
       <form
         className="card form-card dashboard-search"
@@ -258,7 +274,7 @@ export function Dashboard({ view = 'overview' }) {
       </form>
 
       <p className="dashboard-demo-note">
-        Demo previews are stored in this browser. Live research and verification are unavailable.
+        Sample previews are stored in this browser. Live research and verification are unavailable.
       </p>
       <dl className="grid-three dashboard-stats" aria-label="Workspace totals">
         {stats.map(([label, value, Icon]) => (
@@ -343,7 +359,7 @@ export function Research() {
       <div className="eyebrow">Research workspace</div>
       <h1>{run ? 'Research workflow preview' : 'Company Research'}</h1>
       <DemoNotice>
-        <strong>Mock mode.</strong> Financials are fictional. The Demo Manufacturing PDF checks fixture calculations before rendering. Listed-company previews run locally.
+        <strong>Mock mode.</strong> Financials are fictional. The Sample Manufacturing PDF checks fixture calculations before rendering. Listed-company previews run locally.
       </DemoNotice>
       {run ? (
         <section className="card form-card">
@@ -363,8 +379,8 @@ export function Research() {
           <div aria-live="polite">
             {report && (
               <p>
-                Workflow preview complete. Verification is unavailable in demo
-                mode.
+                Workflow preview complete. Verification is unavailable for local
+                previews.
               </p>
             )}
             {error && <ErrorState>{error}</ErrorState>}
@@ -372,7 +388,7 @@ export function Research() {
           <div className="actions">
             {report && (
               <ButtonLink to={'/reports/' + report.id}>
-                View demo report
+                View sample report
               </ButtonLink>
             )}
             <button className="button secondary" onClick={reset}>
@@ -412,7 +428,7 @@ export function Research() {
               onChange={(event) => setTicker(event.target.value)}
             >
               <option value="">Choose a company</option>
-              <option value="DEMO">Demo Manufacturing (DEMO)</option>
+              <option value="DEMO">Sample Manufacturing</option>
               {companies.map((company) => (
                 <option key={company.ticker} value={company.ticker}>
                   {company.name} ({company.ticker})
@@ -477,7 +493,7 @@ export function Research() {
               <button className="button" disabled={!ticker}>
                 Create Research Preview <ArrowRight size={17} />
               </button>
-              <p>PDF generation is available for Demo Manufacturing. Listed companies currently support a browser preview.</p>
+              <p>PDF generation is available for Sample Manufacturing. Listed companies currently support a browser preview.</p>
             </>
           )}
         </form>

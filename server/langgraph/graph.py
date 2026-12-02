@@ -55,12 +55,12 @@ def classify_intent(state: ResearchState) -> ResearchState:
     text = state.get("query", "").lower()
     unsupported_terms = ("buy", "sell", "guarantee", "price target", "forecast", "compare")
     if any(term in text for term in unsupported_terms):
-        return {"intent": "unsupported", "status": "error", "error": "This demo supports a checked company report for its synthetic DEMO fixture only.", "execution_log": _record(state, "classify_intent", "unsupported")}
+        return {"intent": "unsupported", "status": "error", "error": "Only the sample company supports checked PDF reports.", "execution_log": _record(state, "classify_intent", "unsupported")}
     if state.get("symbol"):
         intent = "company_research"
     else:
         intent = "unsupported"
-        return {"intent": intent, "status": "error", "error": "This demo supports a checked company report for its synthetic DEMO fixture only.", "execution_log": _record(state, "classify_intent", intent)}
+        return {"intent": intent, "status": "error", "error": "Only the sample company supports checked PDF reports.", "execution_log": _record(state, "classify_intent", intent)}
     return {"intent": intent, "execution_log": _record(state, "classify_intent", intent)}
 
 
@@ -68,7 +68,7 @@ def retrieve_company(state: ResearchState) -> ResearchState:
     try:
         fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return {"status": "error", "error": "The local demo fixture is unavailable or invalid.", "execution_log": _record(state, "retrieve_company", "fixture_error")}
+        return {"status": "error", "error": "The local sample fixture is unavailable or invalid.", "execution_log": _record(state, "retrieve_company", "fixture_error")}
     if state.get("symbol") != fixture.get("symbol"):
         return {"status": "error", "error": "Company unavailable in fixture data.", "execution_log": _record(state, "retrieve_company", "not_found")}
     periods = fixture.get("periods", [])
@@ -119,7 +119,7 @@ def verify_report(state: ResearchState) -> ResearchState:
     if len(periods) not in (2, 3) or not all(isinstance(p.get(k), (int, float)) and math.isfinite(p[k]) for p in periods for k in ("revenue", "profit", "debt", "equity")):
         findings.append("Expected two or three complete numeric financial periods.")
     if report.get("source") != "Synthetic fixture: companyFinancialData.json":
-        findings.append("Source is not identified as the synthetic demo fixture.")
+        findings.append("Source is not identified as the synthetic sample fixture.")
     if not findings:
         previous, current = periods[-2:]
         expected = {

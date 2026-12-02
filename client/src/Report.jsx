@@ -110,7 +110,7 @@ export function VerificationStatus({ verification }) {
       <p>
         {verification?.status === 'approved'
           ? 'Approved by the backend.'
-          : 'Approval unavailable. Demo reports have no backend verification.'}
+          : 'Approval unavailable. Sample reports have no backend verification.'}
       </p>
       <ul className="verification-list">
         {checks.map(([key, label]) => (
@@ -147,7 +147,7 @@ export function ReportHeader({ report, saved, onSave, onDownload }) {
       </Link>
       <div className="report-header">
         <div>
-          <span className="pill">Demo preview</span>
+          <span className="pill">Sample preview</span>
           <h1>{report.company.name}</h1>
           <p>
             {report.company.ticker} · {report.company.industry} · {report.year}{' '}
@@ -175,7 +175,7 @@ export function ReportHeader({ report, saved, onSave, onDownload }) {
       </div>
       {!canDownload && (
         <p className="muted" id="pdf-unavailable">
-          PDF download is unavailable for demo reports.
+          PDF download is unavailable for sample reports.
         </p>
       )}
     </>
