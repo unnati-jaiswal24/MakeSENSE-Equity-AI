@@ -1119,3 +1119,187 @@ td {
     display: block;
   }
 }
+
+.nav-controls {
+  flex: 0 1 auto;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.nav-links a[aria-current='page'],
+.nav-actions a[aria-current='page']:not(.button) {
+  color: var(--medium);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.nav-actions .button[aria-current='page'] {
+  background: var(--medium);
+}
+
+.hero-grid > div {
+  min-width: 0;
+}
+.hero h1 {
+  font-size: clamp(2.4rem, 4.35vw, 4.4rem);
+  margin-top: 0;
+}
+.hero .button:active {
+  background: var(--line);
+  color: var(--deep);
+}
+@media (min-width: 1024px) {
+  .hero h1 {
+    white-space: nowrap;
+  }
+}
+.showcase {
+  position: relative;
+}
+.showcase-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+.showcase .showcase-toggle {
+  width: 36px;
+  min-height: 36px;
+  border-color: var(--medium);
+  background: var(--navy);
+  color: var(--white);
+}
+.showcase .showcase-toggle:hover {
+  background: var(--medium);
+}
+.showcase-frame {
+  animation: showcase-enter 240ms ease-out both;
+}
+@keyframes showcase-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.showcase-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.8rem;
+}
+.showcase-identity h2 {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+}
+.showcase-identity p, .showcase .showcase-date {
+  font-size: 0.8rem;
+}
+.showcase-mark {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  flex: none;
+  border-radius: 12px;
+  background: var(--wash);
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.showcase-price {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.showcase-price strong { font-size: 1.6rem; }
+.showcase-price span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--wash);
+  font-variant-numeric: tabular-nums;
+}
+.showcase dt {
+  font-size: 0.73rem;
+  color: var(--wash);
+}
+.showcase dd {
+  margin: 0.18rem 0 0;
+  min-height: 2.4em;
+  font-size: clamp(0.73rem, 1.2vw, 0.93rem);
+  font-weight: 750;
+}
+.showcase .preview-insight { min-height: 4rem; }
+
+.directory-search {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 32rem;
+  margin-bottom: 1.4rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+.directory-search input {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+}
+.public-page {
+  min-height: 54vh;
+}
+.public-page .section-heading p,
+.public-page .feature p {
+  margin: 0.55rem 0;
+}
+.public-page .feature h2 {
+  font-size: 1.15rem;
+  margin-top: 0.65rem;
+}
+
+.footer {
+  background: var(--deep);
+  color: var(--white);
+  padding-block: clamp(2rem, 5vw, 4rem) 1.4rem;
+}
+.footer-grid {
+  grid-template-columns: 1.55fr 0.8fr 0.9fr;
+  gap: 2rem 3rem;
+}
+.footer h2 {
+  font-size: 1rem;
+  letter-spacing: 0;
+  margin-bottom: 0.4rem;
+}
+.footer p, .footer .brand small { color: var(--wash); }
+.footer .brand-icon { background: var(--medium); }
+.footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer a:focus-visible { outline-color: var(--wash); }
+.footer-links { display: grid; gap: 0.35rem; align-content: start; }
+.footer-github { display: inline-flex; align-items: center; gap: 0.4rem; }
+.footer-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--medium);
+}
+.footer-bottom p { margin: 0; }
+
+@media (max-width: 767px) {
+  .hero-grid, .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero h1 { max-width: none; }
+  .mobile-menu { display: inline-flex; }
+  .nav-inner { position: relative; min-height: 61px; }
+  .nav-controls {
+    display: none;
+    position: absolute;
+    inset: 60px 0 auto;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .nav-controls.open, .nav-links { display: grid; }
+  .nav-links a { padding: 0.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-frame { animation: none; }
+}

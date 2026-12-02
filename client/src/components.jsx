@@ -7,6 +7,7 @@ import {
   CircleAlert,
   FileText,
   FolderOpen,
+  Github,
   LayoutDashboard,
   ListChecks,
   LoaderCircle,
@@ -28,6 +29,14 @@ export function Brand() {
     </Link>
   )
 }
+
+const publicLinks = [
+  ['/', 'Home'],
+  ['/explore-companies', 'Explore Companies'],
+  ['/how-it-works', 'How It Works'],
+  ['/about', 'About'],
+]
+const repository = 'https://github.com/unnati-jaiswal24/MakeSENSE-Equity-AI'
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
@@ -52,16 +61,15 @@ export function Navbar() {
           className={open ? 'nav-controls open' : 'nav-controls'}
         >
           <div className="nav-links">
-            <Link to="/">Home</Link>
-            <Link to="/#companies">Explore Companies</Link>
-            <Link to="/#how-it-works">How It Works</Link>
-            <Link to="/#about">About</Link>
+            {publicLinks.map(([to, label]) => (
+              <NavLink to={to} key={to} end>{label}</NavLink>
+            ))}
           </div>
           <div className="nav-actions">
-            <Link to="/login">Login</Link>
-            <Link className="button small" to="/dashboard">
+            <NavLink to="/login">Login</NavLink>
+            <NavLink className="button small" to="/signup">
               Get Started <ArrowRight size={15} />
-            </Link>
+            </NavLink>
           </div>
         </nav>
       </div>
@@ -73,23 +81,25 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
-        <div>
+        <div className="footer-brand">
           <Brand />
-          <p>
-            Understand Companies. Discover Insights. Make Informed Decisions.
-          </p>
+          <p>Understand listed Indian companies with financial comparisons and plain-language explanations.</p>
+          <p>AI-powered equity research for curious investors.</p>
         </div>
         <nav aria-label="Footer navigation">
-          <Link to="/#companies">Explore Companies</Link>
-          <Link to="/research">Start Research</Link>
-          <Link to="/#about">About</Link>
+          <h2>Navigate</h2>
+          {publicLinks.map(([to, label]) => <Link to={to} key={to}>{label}</Link>)}
         </nav>
-        <div>
-          <p>
-            For research and educational purposes. This is not investment
-            advice.
-          </p>
+        <div className="footer-links">
+          <h2>Resources</h2>
+          <a href={repository + '#readme'}>Documentation</a>
+          <a className="footer-github" href={repository}>
+            <Github size={18} aria-hidden="true" /> GitHub Repository
+          </a>
+        </div>
+        <div className="footer-bottom">
           <small>© {new Date().getFullYear()} MakeSENSE Equity AI</small>
+          <p>For research and education. This is not investment advice.</p>
         </div>
       </div>
     </footer>
