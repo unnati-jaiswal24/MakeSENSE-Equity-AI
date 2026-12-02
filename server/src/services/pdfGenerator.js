@@ -111,7 +111,6 @@ function render(doc, palette, report) {
   const width = doc.page.width - margin * 2
   const { periods, metrics } = report
   const [first, latest] = [periods[0], periods.at(-1)]
-  const period = first.year === latest.year ? fy(latest.year) : `${fy(first.year)}–${latest.year}`
   const source = report.source || 'Unavailable'
   const synthetic = report.synthetic ?? /^Synthetic fixture:/i.test(source)
   const debt = metrics.debtChange
@@ -122,8 +121,7 @@ function render(doc, palette, report) {
   doc.rect(margin, 33, width, 2).fill(palette.blue)
   if (synthetic) text(doc, palette, 'SAMPLE DATA', margin, 46, width, { size: 9, bold: true, fill: palette.amber, align: 'right' })
   text(doc, palette, report.company, margin, 44, width - 80, { size: 24, fill: palette.heading, bold: true })
-  text(doc, palette, `${synthetic ? 'SAMPLE' : report.symbol} / ${report.industry || 'Industry unavailable'} / ${period}`, margin, 75, width, { fill: palette.muted })
-  text(doc, palette, 'MakeSENSE Equity AI / Beginner equity research', margin, 92, width, { fill: palette.blue })
+  text(doc, palette, 'MakeSENSE Equity AI / Beginner equity research', margin, 78, width, { fill: palette.blue })
 
   heading(doc, palette, 'Company overview', 114, width)
   text(doc, palette, shortenOverview(doc, report.overview || 'Business overview unavailable.', width), margin, 139, width)
@@ -132,7 +130,6 @@ function render(doc, palette, report) {
   metric(doc, palette, margin, cardWidth, 'Revenue', latest.revenue, `${signed(metrics.revenueGrowth)} YoY`, metrics.revenueGrowth > 0 ? palette.green : palette.text)
   metric(doc, palette, margin + cardWidth + 9, cardWidth, 'Net profit', latest.profit, `${signed(metrics.profitGrowth)} YoY`, metrics.profitGrowth > 0 ? palette.green : palette.text)
   metric(doc, palette, margin + 2 * (cardWidth + 9), cardWidth, 'Total debt', latest.debt, debtLabel, debt < 0 ? palette.green : debt > 0 ? palette.amber : palette.text)
-  text(doc, palette, 'Compare profit with cash flow to see how much of it turned into cash.', margin, 274, width, { fill: palette.muted })
 
   heading(doc, palette, 'Growth trends', 300, width)
   text(doc, palette, 'INR crore / separate scales', margin, 310, width, { size: 8.5, fill: palette.muted, align: 'right' })
@@ -153,10 +150,23 @@ function render(doc, palette, report) {
   const priorMargin = Number.isFinite(previous?.profit) && Number.isFinite(previous?.revenue) && previous.revenue !== 0
     ? previous.profit / previous.revenue * 100
     : null
+  const marginChange = Number.isFinite(priorMargin) && Number.isFinite(metrics.profitMargin)
+    ? metrics.profitMargin - priorMargin
+    : null
   const signs = [
-    Number.isFinite(priorMargin) && metrics.profitMargin > priorMargin && 'Profit margin improved.',
-    periods.every(period => Number.isFinite(period.profit) && period.profit > 0) && 'Profitable in every displayed year.',
-  ].filter(Boolean)
+    metrics.revenueGrowth > 0 && 'Sales: Revenue increased.',
+    marginChange > 0 && 'Profitability: Profit margin improved.',
+    debt < 0 && 'Debt: Total debt decreased.',
+    !(marginChange > 0) && metrics.profitGrowth > 0 && 'Earnings: Net profit increased.',
+  ].filter(Boolean).slice(0, 3)
+  const risks = [
+    debt > 0 && 'Debt: Higher balance. Affordability unclear.',
+    metrics.revenueGrowth < 0 && 'Sales: Revenue declined.',
+    marginChange < 0 && 'Profitability: Profit margin fell.',
+    metrics.profitGrowth < 0 && 'Earnings: Net profit declined.',
+    'Cash flow: No figures available.',
+    'Valuation: No price-to-earnings data.',
+  ].filter(Boolean).slice(0, 3)
   const column = (width - 10) / 2
   const riskX = margin + column + 10
   doc.roundedRect(margin, 568, column, 77, 7).fill(palette.signsPanel)
@@ -164,10 +174,7 @@ function render(doc, palette, report) {
   text(doc, palette, 'Positive signs', margin + 10, 576, column - 20, { bold: true, fill: palette.green })
   list(doc, palette, signs.length ? signs : ['No improvement confirmed.'], margin + 10, 594, column - 20)
   text(doc, palette, 'Risks to investigate', riskX + 10, 576, column - 20, { bold: true, fill: palette.amber })
-  list(doc, palette, [
-    debt > 0 ? 'Check whether higher debt is affordable.' : 'Check upcoming debt repayments.',
-    'Cash flow and valuation unavailable.',
-  ], riskX + 10, 594, column - 20)
+  list(doc, palette, risks, riskX + 10, 594, column - 20)
 
   heading(doc, palette, 'AI Investment Outlook', 655, width)
   const [classification, explanation] = outlookFor(metrics)
@@ -188,9 +195,6 @@ function render(doc, palette, report) {
   text(doc, palette, `Compared with the previous year, ${takeaway}. Valuation remains unknown.`,
     margin, 752, width)
 
-  rule(doc, palette, 796)
-  text(doc, palette, `Source: ${source} / ${period}`, margin, 803, width, { size: 8, fill: palette.muted })
-  text(doc, palette, synthetic ? 'Synthetic figures for education only. No investment advice.' : 'For education only. No investment advice.', margin, 815, width, { size: 8, fill: palette.muted })
 }
 
 module.exports = function pdfGenerator(report, theme = 'dark') {
