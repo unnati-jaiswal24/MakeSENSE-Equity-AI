@@ -3,7 +3,7 @@ const researchRoutes = require('./routes/researchRoutes')
 
 const app = express()
 app.use(express.json({ limit: '8kb', strict: true }))
-app.use('/research', researchRoutes)
+app.use(['/research', '/api/research'], researchRoutes)
 app.use((error, _req, res, _next) => {
   if (error?.type === 'entity.too.large') {
     return res.status(413).json({ error: 'Request body is too large.' })

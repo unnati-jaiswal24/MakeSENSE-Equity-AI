@@ -11,7 +11,7 @@ def main() -> int:
         payload = json.load(sys.stdin)
         if not isinstance(payload, dict):
             raise ValueError("Request must be a JSON object.")
-        state = run_research(payload.get("symbol", ""), payload.get("query", ""))
+        state = run_research(payload.get("symbol", ""), payload.get("query", ""), payload.get("financialYear"))
         print(json.dumps(state, separators=(",", ":")))
         return 0
     except Exception as error:  # Never leak a traceback or environment details over the API.

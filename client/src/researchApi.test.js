@@ -5,9 +5,9 @@ import { requestResearchPdf } from './researchApi.js'
 test('requests the existing endpoint and accepts its PDF attachment', async (context) => {
   const bytes = new Blob(['%PDF-1.4 demo'], { type: 'application/pdf' })
   context.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.equal(url, '/research')
+    assert.equal(url, '/api/research')
     assert.equal(options.method, 'POST')
-    assert.deepEqual(JSON.parse(options.body), { symbol: 'DEMO', query: '' })
+    assert.deepEqual(JSON.parse(options.body), { symbol: 'DEMO', query: '', financialYear: 2025 })
     return new Response(bytes, {
       status: 200,
       headers: {
@@ -17,7 +17,7 @@ test('requests the existing endpoint and accepts its PDF attachment', async (con
     })
   })
 
-  const result = await requestResearchPdf({ symbol: 'DEMO' })
+  const result = await requestResearchPdf({ symbol: 'DEMO', financialYear: 2025 })
   assert.equal(result.filename, 'DEMO-equity-research.pdf')
   assert.equal(new TextDecoder().decode(await result.blob.slice(0, 4).arrayBuffer()), '%PDF')
 })

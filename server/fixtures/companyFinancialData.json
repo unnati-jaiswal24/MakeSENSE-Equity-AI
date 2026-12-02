@@ -6,6 +6,20 @@
   "source": "Synthetic fixture: companyFinancialData.json",
   "periods": [
     {
+      "year": 2022,
+      "revenue": 76,
+      "profit": 5,
+      "debt": 37,
+      "equity": 43
+    },
+    {
+      "year": 2023,
+      "revenue": 86,
+      "profit": 8,
+      "debt": 34,
+      "equity": 50
+    },
+    {
       "year": 2024,
       "revenue": 100,
       "profit": 10,
@@ -33,5 +47,6 @@
       "identifier": "DEMO-BSE",
       "close": 245.4
     }
-  ]
+  ],
+  "industry": "Manufacturing"
 }
