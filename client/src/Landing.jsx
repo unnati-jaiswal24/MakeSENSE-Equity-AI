@@ -111,12 +111,12 @@ export default function Landing() {
               <span /> Equity research for NSE &amp; BSE
             </div>
             <h1>
-              Research Smarter. Understand Better. Invest Informed.
+              NEW TO INVESTING?
+              <br />
+              START WITH UNDERSTANDING.
             </h1>
             <p>
-              Analyze companies, understand financial performance, uncover
-              potential risks and explore evidence-backed insights — all in one
-              place.
+              Understand companies and explore the world of investing with AI.
             </p>
             <div className="actions">
               <ButtonLink to="/research">Start Research</ButtonLink>
