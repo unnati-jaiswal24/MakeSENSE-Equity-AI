@@ -1067,3 +1067,55 @@ td {
     gap: 0.55rem;
   }
 }
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-ribbons {
+  position: absolute;
+  z-index: -1;
+  top: -0.5rem;
+  right: 0;
+  width: min(72vw, 1150px);
+  height: clamp(210px, 36vw, 435px);
+  opacity: 0.65;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #FFFFFF 32%);
+}
+.hero-ribbons > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-ribbons canvas {
+  visibility: hidden;
+}
+.hero-ribbons canvas[data-ready] {
+  visibility: visible;
+}
+.hero-ribbons canvas[data-ready] + .hero-ribbons-fallback {
+  display: none;
+}
+.hero-ribbons-fallback {
+  background:
+    radial-gradient(ellipse 66% 34% at 69% 0%, transparent 83%, var(--medium) 90%, transparent 100%),
+    radial-gradient(ellipse 68% 38% at 76% 5%, transparent 84%, var(--secondary) 92%, transparent 100%);
+}
+@media (max-width: 720px) {
+  .hero-ribbons {
+    width: 100%;
+    height: 235px;
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-ribbons canvas[data-ready] {
+    visibility: hidden;
+  }
+  .hero-ribbons canvas[data-ready] + .hero-ribbons-fallback {
+    display: block;
+  }
+}

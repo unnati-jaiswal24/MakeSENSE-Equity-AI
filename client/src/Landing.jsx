@@ -1,3 +1,4 @@
+import HeroRibbons from './HeroRibbons'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -103,6 +104,7 @@ export default function Landing() {
   return (
     <>
       <section className="hero">
+        <HeroRibbons />
         <div className="wrap hero-grid">
           <div>
             <div className="eyebrow hero-kicker">
