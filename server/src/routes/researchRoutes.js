@@ -10,6 +10,10 @@ router.post('/', async (req, res) => {
     const inputSymbol = req.body?.symbol
     const inputQuery = req.body?.query
     const financialYear = req.body?.financialYear
+    const theme = req.body?.theme
+    if (theme !== undefined && theme !== 'light' && theme !== 'dark') {
+      return res.status(400).json({ error: 'PDF theme must be light or dark.' })
+    }
     if (financialYear !== undefined && (!Number.isInteger(financialYear) || financialYear < 1900 || financialYear > 2100)) {
       return res.status(400).json({ error: 'Financial year must be a four-digit ending year.' })
     }
@@ -33,8 +37,10 @@ router.post('/', async (req, res) => {
     if (check.status !== 'pass') {
       return res.status(422).json({ stage: 'document_check', findings: check.findings })
     }
-    const pdf = await pdfGenerator(report)
-    return res.attachment(financialYear ? `${report.symbol}-FY${financialYear}-equity-research.pdf` : `${report.symbol}-equity-research.pdf`).type('application/pdf').send(pdf)
+    const pdf = await pdfGenerator(report, theme)
+    const name = financialYear ? `${report.symbol}-FY${financialYear}` : report.symbol
+    const suffix = theme ? '-' + theme : ''
+    return res.attachment(`${name}-equity-research${suffix}.pdf`).type('application/pdf').send(pdf)
   } catch (error) {
     console.error('Research request failed:', error.message)
     return res.status(503).json({ error: 'Research workflow is temporarily unavailable.' })

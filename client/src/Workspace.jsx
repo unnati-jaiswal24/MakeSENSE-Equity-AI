@@ -127,6 +127,7 @@ function BackendSampleReport({ symbol, financialYear }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [pdf, setPdf] = useState(null)
+  const [theme, setTheme] = useState('dark')
   const pending = useRef(null)
 
   useEffect(() => () => pending.current?.abort(), [])
@@ -143,7 +144,7 @@ function BackendSampleReport({ symbol, financialYear }) {
     setError('')
     setPdf(null)
     try {
-      const response = await requestResearchPdf({ symbol, financialYear, signal: request.signal })
+      const response = await requestResearchPdf({ symbol, financialYear, theme, signal: request.signal })
       if (request.signal.aborted) return
       setPdf({ ...response, url: URL.createObjectURL(response.blob) })
     } catch (failure) {
@@ -160,6 +161,21 @@ function BackendSampleReport({ symbol, financialYear }) {
         <h2 id="backend-sample-heading">One-page PDF report</h2>
         <p>Generate an A4 report for the selected financial year using clearly labeled sample data.</p>
       </div>
+      <label>
+        PDF theme
+        <select
+          value={theme}
+          disabled={loading}
+          onChange={(event) => {
+            setTheme(event.target.value)
+            setError('')
+            setPdf(null)
+          }}
+        >
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
       <button className="button" type="button" onClick={generatePdf} disabled={loading}>
         {loading ? 'Generating sample PDF…' : 'Generate Report'}
       </button>

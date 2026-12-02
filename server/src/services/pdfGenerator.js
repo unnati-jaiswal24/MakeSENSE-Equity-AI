@@ -1,11 +1,17 @@
 const PDFDocument = require('pdfkit')
 
 const margin = 38
-const palette = {
+const dark = {
   background: '#080F1A', heading: '#F4F7FC', text: '#E2E8F0',
   muted: '#B0BFD0', rule: '#2D4057', panel: '#111F31',
   blue: '#76A9F4', green: '#7DD6A4', amber: '#F2BA81',
   riskPanel: '#201C1B', signsPanel: '#11231F',
+}
+const light = {
+  background: '#FFFFFF', heading: '#122940', text: '#252D35',
+  muted: '#4F5D68', rule: '#D9E0E5', panel: '#F1F5F8',
+  blue: '#345C82', green: '#276244', amber: '#79501F',
+  riskPanel: '#FCF3E8', signsPanel: '#EDF6EF',
 }
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
 const signed = value => Number.isFinite(value) ? `${value > 0 ? '+' : ''}${number.format(value)}%` : 'Unavailable'
@@ -14,18 +20,18 @@ const fy = year => `FY ${year}`
 const growth = (prior, latest) =>
   Number.isFinite(prior) && Number.isFinite(latest) && prior !== 0 ? (latest - prior) / prior * 100 : null
 
-function text(doc, value, x, y, width, { size = 10.5, fill = palette.text, bold = false, align = 'left' } = {}) {
+function text(doc, palette, value, x, y, width, { size = 10.5, fill = palette.text, bold = false, align = 'left' } = {}) {
   doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size).fillColor(fill)
   doc.text(value, x, y, { width, align, lineGap: 1.5 })
 }
 
-function rule(doc, y) {
+function rule(doc, palette, y) {
   doc.moveTo(margin, y).lineTo(doc.page.width - margin, y).lineWidth(0.55).stroke(palette.rule)
 }
 
-function heading(doc, label, y, width) {
-  rule(doc, y)
-  text(doc, label, margin, y + 8, width, { size: 11, bold: true, fill: palette.heading })
+function heading(doc, palette, label, y, width) {
+  rule(doc, palette, y)
+  text(doc, palette, label, margin, y + 8, width, { size: 11, bold: true, fill: palette.heading })
 }
 
 function shortenOverview(doc, value, width) {
@@ -37,15 +43,15 @@ function shortenOverview(doc, value, width) {
   return words.join(' ') + '…'
 }
 
-function metric(doc, x, width, label, value, detail, fill) {
+function metric(doc, palette, x, width, label, value, detail, fill) {
   doc.roundedRect(x, 194, width, 66, 7).fill(palette.panel)
-  text(doc, label, x + 11, 204, width - 20, { size: 9, fill: palette.muted })
-  text(doc, amount(value), x + 11, 222, width - 20, { size: 17, fill: palette.heading, bold: true })
-  text(doc, detail, x + 11, 244, width - 20, { size: 9, fill })
+  text(doc, palette, label, x + 11, 204, width - 20, { size: 9, fill: palette.muted })
+  text(doc, palette, amount(value), x + 11, 222, width - 20, { size: 17, fill: palette.heading, bold: true })
+  text(doc, palette, detail, x + 11, 244, width - 20, { size: 9, fill })
 }
 
-function chart(doc, periods, key, title, x, width, fill) {
-  text(doc, title, x, 334, width, { size: 9.5, fill: palette.heading, bold: true })
+function chart(doc, palette, periods, key, title, x, width, fill) {
+  text(doc, palette, title, x, 334, width, { size: 9.5, fill: palette.heading, bold: true })
   const values = periods.map(period => period[key]).filter(Number.isFinite)
   const low = Math.min(0, ...values)
   const high = Math.max(0, ...values)
@@ -64,7 +70,7 @@ function chart(doc, periods, key, title, x, width, fill) {
   for (let tick = floor; tick <= ceil; tick++) {
     const y = yOf(tick * step)
     doc.moveTo(left, y).lineTo(left + plotWidth, y).lineWidth(tick === 0 ? 0.7 : 0.4).stroke(palette.rule)
-    text(doc, number.format(tick * step), x, y - 4, 34, { size: 7.5, fill: palette.muted, align: 'right' })
+    text(doc, palette, number.format(tick * step), x, y - 4, 34, { size: 7.5, fill: palette.muted, align: 'right' })
   }
 
   const group = plotWidth / periods.length
@@ -79,13 +85,13 @@ function chart(doc, periods, key, title, x, width, fill) {
     }
     const label = available ? number.format(value) : 'N/A'
     const labelY = value < 0 && available && y + 12 <= bottom ? y + 2 : Math.min(y, zero) - 11
-    text(doc, label, center - group / 2, labelY, group, { size: 8, bold: true, align: 'center' })
-    text(doc, fy(period.year), center - group / 2, bottom + 6, group, { size: 8, fill: palette.muted, align: 'center' })
+    text(doc, palette, label, center - group / 2, labelY, group, { size: 8, bold: true, align: 'center' })
+    text(doc, palette, fy(period.year), center - group / 2, bottom + 6, group, { size: 8, fill: palette.muted, align: 'center' })
   })
 }
 
-function list(doc, items, x, y, width, numbered = false) {
-  items.forEach((item, index) => text(doc, `${numbered ? index + 1 + '.' : '•'}  ${item}`, x, y + index * 15, width))
+function list(doc, palette, items, x, y, width, numbered = false) {
+  items.forEach((item, index) => text(doc, palette, `${numbered ? index + 1 + '.' : '•'}  ${item}`, x, y + index * 15, width))
 }
 
 function outlookFor(metrics) {
@@ -101,7 +107,7 @@ function outlookFor(metrics) {
   return ['Insufficient Data', 'The available indicators do not establish a clear trend.']
 }
 
-function render(doc, report) {
+function render(doc, palette, report) {
   const width = doc.page.width - margin * 2
   const { periods, metrics } = report
   const [first, latest] = [periods[0], periods.at(-1)]
@@ -114,35 +120,35 @@ function render(doc, report) {
 
   doc.rect(0, 0, doc.page.width, doc.page.height).fill(palette.background)
   doc.rect(margin, 33, width, 2).fill(palette.blue)
-  if (synthetic) text(doc, 'DEMO DATA', margin, 46, width, { size: 9, bold: true, fill: palette.amber, align: 'right' })
-  text(doc, report.company, margin, 44, width - 80, { size: 24, fill: palette.heading, bold: true })
-  text(doc, `${report.symbol} / ${report.industry || 'Industry unavailable'} / ${period}`, margin, 75, width, { fill: palette.muted })
-  text(doc, 'MakeSENSE Equity AI / Beginner equity research', margin, 92, width, { fill: palette.blue })
+  if (synthetic) text(doc, palette, 'DEMO DATA', margin, 46, width, { size: 9, bold: true, fill: palette.amber, align: 'right' })
+  text(doc, palette, report.company, margin, 44, width - 80, { size: 24, fill: palette.heading, bold: true })
+  text(doc, palette, `${report.symbol} / ${report.industry || 'Industry unavailable'} / ${period}`, margin, 75, width, { fill: palette.muted })
+  text(doc, palette, 'MakeSENSE Equity AI / Beginner equity research', margin, 92, width, { fill: palette.blue })
 
-  heading(doc, '01 — What does this company do?', 114, width)
-  text(doc, shortenOverview(doc, report.overview || 'Business overview unavailable.', width), margin, 139, width)
+  heading(doc, palette, '01 — What does this company do?', 114, width)
+  text(doc, palette, shortenOverview(doc, report.overview || 'Business overview unavailable.', width), margin, 139, width)
 
-  heading(doc, '02 — How financially healthy is it?', 171, width)
-  metric(doc, margin, cardWidth, 'Revenue', latest.revenue, `${signed(metrics.revenueGrowth)} YoY`, metrics.revenueGrowth > 0 ? palette.green : palette.text)
-  metric(doc, margin + cardWidth + 9, cardWidth, 'Net profit', latest.profit, `${signed(metrics.profitGrowth)} YoY`, metrics.profitGrowth > 0 ? palette.green : palette.text)
-  metric(doc, margin + 2 * (cardWidth + 9), cardWidth, 'Total debt', latest.debt, debtLabel, debt < 0 ? palette.green : debt > 0 ? palette.amber : palette.text)
-  text(doc, 'Compare profit with cash flow to see how much of it turned into cash.', margin, 274, width, { fill: palette.muted })
+  heading(doc, palette, '02 — How financially healthy is it?', 171, width)
+  metric(doc, palette, margin, cardWidth, 'Revenue', latest.revenue, `${signed(metrics.revenueGrowth)} YoY`, metrics.revenueGrowth > 0 ? palette.green : palette.text)
+  metric(doc, palette, margin + cardWidth + 9, cardWidth, 'Net profit', latest.profit, `${signed(metrics.profitGrowth)} YoY`, metrics.profitGrowth > 0 ? palette.green : palette.text)
+  metric(doc, palette, margin + 2 * (cardWidth + 9), cardWidth, 'Total debt', latest.debt, debtLabel, debt < 0 ? palette.green : debt > 0 ? palette.amber : palette.text)
+  text(doc, palette, 'Compare profit with cash flow to see how much of it turned into cash.', margin, 274, width, { fill: palette.muted })
 
-  heading(doc, '03 — Is the company growing?', 300, width)
-  text(doc, 'INR crore / separate scales', margin, 310, width, { size: 8.5, fill: palette.muted, align: 'right' })
+  heading(doc, palette, '03 — Is the company growing?', 300, width)
+  text(doc, palette, 'INR crore / separate scales', margin, 310, width, { size: 8.5, fill: palette.muted, align: 'right' })
   doc.roundedRect(margin, 328, width, 169, 7).fill(palette.panel)
   const inset = 10
   const chartWidth = (width - inset * 3) / 2
-  chart(doc, periods, 'revenue', 'Revenue', margin + inset, chartWidth, palette.blue)
-  chart(doc, periods, 'profit', 'Net profit', margin + 2 * inset + chartWidth, chartWidth, palette.green)
+  chart(doc, palette, periods, 'revenue', 'Revenue', margin + inset, chartWidth, palette.blue)
+  chart(doc, palette, periods, 'profit', 'Net profit', margin + 2 * inset + chartWidth, chartWidth, palette.green)
   const revenueTrend = growth(first.revenue, latest.revenue)
   const profitTrend = growth(first.profit, latest.profit)
   const findings = []
   if (revenueTrend > 0 && profitTrend > revenueTrend) findings.push('Profit grew faster than revenue over the period.')
   findings.push(`Latest net profit margin: ${Number.isFinite(metrics.profitMargin) ? number.format(metrics.profitMargin) + '%' : 'Unavailable'}.`)
-  list(doc, findings, margin, 506, width)
+  list(doc, palette, findings, margin, 506, width)
 
-  heading(doc, '04 — Positive signs and risks', 542, width)
+  heading(doc, palette, '04 — Positive signs and risks', 542, width)
   const previous = periods.at(-2)
   const priorMargin = Number.isFinite(previous?.profit) && Number.isFinite(previous?.revenue) && previous.revenue !== 0
     ? previous.profit / previous.revenue * 100
@@ -155,41 +161,42 @@ function render(doc, report) {
   const riskX = margin + column + 10
   doc.roundedRect(margin, 568, column, 77, 7).fill(palette.signsPanel)
   doc.roundedRect(riskX, 568, column, 77, 7).fill(palette.riskPanel)
-  text(doc, 'Positive signs', margin + 10, 576, column - 20, { bold: true, fill: palette.green })
-  list(doc, signs.length ? signs : ['No improvement confirmed.'], margin + 10, 594, column - 20)
-  text(doc, 'Risks to investigate', riskX + 10, 576, column - 20, { bold: true, fill: palette.amber })
-  list(doc, [
+  text(doc, palette, 'Positive signs', margin + 10, 576, column - 20, { bold: true, fill: palette.green })
+  list(doc, palette, signs.length ? signs : ['No improvement confirmed.'], margin + 10, 594, column - 20)
+  text(doc, palette, 'Risks to investigate', riskX + 10, 576, column - 20, { bold: true, fill: palette.amber })
+  list(doc, palette, [
     debt > 0 ? 'Check whether higher debt is affordable.' : 'Check upcoming debt repayments.',
     'Cash flow and valuation unavailable.',
   ], riskX + 10, 594, column - 20)
 
-  heading(doc, '05 — AI Investment Outlook', 655, width)
+  heading(doc, palette, '05 — AI Investment Outlook', 655, width)
   const [classification, explanation] = outlookFor(metrics)
   doc.roundedRect(margin, 679, width, 48, 7).fill(palette.panel)
-  text(doc, classification, margin + 10, 686, width - 20, { size: 13, bold: true, fill: classification === 'Caution' ? palette.amber : classification === 'Cautiously Positive' ? palette.green : palette.heading })
-  text(doc, synthetic ? 'Rules-based demo' : 'Rules-based assessment', margin + 10, 689, width - 20, { size: 8.5, align: 'right', fill: palette.muted })
-  text(doc, explanation, margin + 10, 705, width - 20, { size: 9.5 })
+  text(doc, palette, classification, margin + 10, 686, width - 20, { size: 13, bold: true, fill: classification === 'Caution' ? palette.amber : classification === 'Cautiously Positive' ? palette.green : palette.heading })
+  text(doc, palette, synthetic ? 'Rules-based demo' : 'Rules-based assessment', margin + 10, 689, width - 20, { size: 8.5, align: 'right', fill: palette.muted })
+  text(doc, palette, explanation, margin + 10, 705, width - 20, { size: 9.5 })
 
-  heading(doc, '06 — What should a beginner check next?', 730, width)
-  list(doc, [
+  heading(doc, palette, '06 — What should a beginner check next?', 730, width)
+  list(doc, palette, [
     'Is the share price reasonable for its earnings?',
     'Which competitors are gaining ground?',
     'What could disrupt demand?',
   ], margin, 752, width, true)
 
-  rule(doc, 796)
-  text(doc, `Source: ${source} / ${period}`, margin, 803, width, { size: 8, fill: palette.muted })
-  text(doc, synthetic ? 'Synthetic figures for education only. No investment advice.' : 'For education only. No investment advice.', margin, 815, width, { size: 8, fill: palette.muted })
+  rule(doc, palette, 796)
+  text(doc, palette, `Source: ${source} / ${period}`, margin, 803, width, { size: 8, fill: palette.muted })
+  text(doc, palette, synthetic ? 'Synthetic figures for education only. No investment advice.' : 'For education only. No investment advice.', margin, 815, width, { size: 8, fill: palette.muted })
 }
 
-module.exports = function pdfGenerator(report) {
+module.exports = function pdfGenerator(report, theme = 'dark') {
+  const palette = theme === 'light' ? light : dark
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 0, info: { Title: 'MakeSENSE Beginner Equity Research' } })
     const chunks = []
     doc.on('data', chunk => chunks.push(chunk))
     doc.once('error', reject)
     doc.once('end', () => resolve(Buffer.concat(chunks)))
-    render(doc, report)
+    render(doc, palette, report)
     doc.end()
   })
 }
