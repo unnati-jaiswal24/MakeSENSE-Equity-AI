@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
+  Bookmark,
+  Clock,
   Building2,
   FileText,
   Search,
@@ -35,7 +37,7 @@ export function WorkspaceLayout() {
   )
 }
 
-function CompanySearch({ value, onChange, onSelect }) {
+function CompanySearch({ value, onChange, onSelect, selection }) {
   const matches = findCompanies(value)
   return (
     <div className="search-block">
@@ -62,7 +64,7 @@ function CompanySearch({ value, onChange, onSelect }) {
           </button>
         )}
       </div>
-      {value.trim() && (
+      {value.trim() && !selection && (
         <ul className="search-results" aria-label="Matching companies">
           {matches.length ? (
             matches.map((company) => (
@@ -82,23 +84,30 @@ function CompanySearch({ value, onChange, onSelect }) {
   )
 }
 
-function ReportList({ reports }) {
+function isVerified(report) {
+  return report.mode !== 'demo' && report.verification?.status === 'approved'
+}
+
+function ReportList({ reports, title = 'No reports here yet', description }) {
   if (!reports.length)
     return (
-      <EmptyState title="No reports here yet">
-        <p>Start a demo analysis to see a company report in your workspace.</p>
+      <EmptyState title={title}>
+        <p>{description ?? 'Start a demo analysis to see your first report.'}</p>
         <ButtonLink to="/research">Start Research</ButtonLink>
       </EmptyState>
     )
+
   return (
-    <div className="grid-two">
+    <div className="grid-two dashboard-report-list">
       {reports.map((report) => (
         <article className="card report-list-card" key={report.id}>
-          <span className="pill">Demo preview</span>
+          <span className="pill">
+            {report.mode === 'demo'
+              ? 'Demo Preview'
+              : isVerified(report) ? 'Backend verified' : 'Unverified'}
+          </span>
           <h3>{report.company.name}</h3>
-          <p>
-            {report.year} · {report.basis}
-          </p>
+          <p>{report.company.ticker} · {report.year} · {report.basis}</p>
           <Link className="text-link" to={'/reports/' + report.id}>
             View report <ArrowRight size={16} />
           </Link>
@@ -110,9 +119,12 @@ function ReportList({ reports }) {
 
 export function Dashboard({ view = 'overview' }) {
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState('')
+  const [selected, setSelected] = useState(null)
   const navigate = useNavigate()
   const reports = researchService.listReports()
+  const savedIds = new Set(researchService.listSaved())
+  const saved = reports.filter((report) => savedIds.has(report.id))
+
   if (view === 'settings')
     return (
       <>
@@ -124,88 +136,98 @@ export function Dashboard({ view = 'overview' }) {
       </>
     )
   if (view === 'recent' || view === 'saved') {
-    const ids = view === 'saved' ? researchService.listSaved() : []
+    const showingSaved = view === 'saved'
     return (
       <>
-        <h1>{view === 'saved' ? 'Saved Reports' : 'Recent Analyses'}</h1>
+        <h1>{showingSaved ? 'Saved Reports' : 'Recent Analyses'}</h1>
         <ReportList
-          reports={
-            view === 'saved'
-              ? reports.filter((report) => ids.includes(report.id))
-              : reports
-          }
+          reports={showingSaved ? saved : reports}
+          title={showingSaved ? 'No saved reports' : 'No recent analyses'}
+          description={showingSaved ? 'Save a report to return to it here.' : undefined}
         />
       </>
     )
   }
+
+  const term = query.trim().toLowerCase()
+  const matches = term ? findCompanies(term) : []
+  const company = selected ?? (matches.length === 1 ? matches[0] : matches.find(
+    (match) => [match.name, match.ticker, match.bse].some((value) => value.toLowerCase() === term),
+  ))
   const stats = [
     ['Total Research Reports', reports.length, FileText],
-    [
-      'Companies Analyzed',
-      new Set(reports.map((report) => report.company.ticker)).size,
-      Building2,
-    ],
-    [
-      'Reports Verified',
-      reports.filter((report) => report.verification?.status === 'approved')
-        .length,
-      ShieldCheck,
-    ],
+    ['Companies Analyzed', new Set(reports.map((report) => report.company.ticker)).size, Building2],
+    ['Reports Verified', reports.filter(isVerified).length, ShieldCheck],
   ]
+
   return (
-    <>
+    <div className="dashboard-overview">
       <div className="eyebrow">Demo workspace</div>
       <h1>Welcome to Your Research Workspace</h1>
-      <DemoNotice>
-        Demo mode. Workspace totals describe local previews. Live company
-        reports and verification are unavailable.
-      </DemoNotice>
-      <div className="grid-three stats">
-        {stats.map(([label, value, Icon]) => (
-          <div className="card stat" key={label}>
-            <Icon size={20} />
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
       <form
-        className="card form-card"
+        className="card form-card dashboard-search"
         onSubmit={(event) => {
           event.preventDefault()
-          const ticker = selected || findCompanies(query)[0]?.ticker
-          if (ticker) navigate('/research?company=' + ticker)
+          if (company) navigate('/research?company=' + encodeURIComponent(company.ticker))
         }}
       >
-        <h2>Find a company</h2>
-        <CompanySearch
-          value={query}
-          onChange={(value) => {
-            setQuery(value)
-            setSelected('')
-          }}
-          onSelect={(company) => {
-            setSelected(company.ticker)
-            setQuery(company.name)
-          }}
-        />
-        <button
-          className="button"
-          disabled={
-            !selected && (!query.trim() || !findCompanies(query).length)
-          }
-        >
-          Analyze <ArrowRight size={17} />
-        </button>
+        <div>
+          <h2>Find a company</h2>
+          <p>Choose an NSE or BSE company to start a research preview.</p>
+        </div>
+        <div className="dashboard-search-row">
+          <CompanySearch
+            value={query}
+            selection={selected}
+            onChange={(value) => {
+              setQuery(value)
+              setSelected(null)
+            }}
+            onSelect={(match) => {
+              setSelected(match)
+              setQuery(match.name)
+            }}
+          />
+          <button className="button" disabled={!company}>
+            Start Research <ArrowRight size={17} />
+          </button>
+        </div>
       </form>
-      <div className="list-heading">
-        <h2>Recent analyses</h2>
-        <Link className="text-link" to="/dashboard/recent">
-          View all <ArrowRight size={15} />
-        </Link>
+
+      <p className="dashboard-demo-note">
+        Demo previews are stored in this browser. Live research and verification are unavailable.
+      </p>
+      <dl className="grid-three dashboard-stats" aria-label="Workspace totals">
+        {stats.map(([label, value, Icon]) => (
+          <div className="card stat" key={label}>
+            <span className="tile"><Icon size={18} aria-hidden="true" /></span>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="dashboard-history">
+        <section className="dashboard-history-panel" aria-labelledby="recent-heading">
+          <div className="list-heading">
+            <h2 id="recent-heading"><Clock size={18} aria-hidden="true" /> Recent Analyses</h2>
+            <Link className="text-link" to="/dashboard/recent">
+              View all <span className="sr-only">recent analyses</span><ArrowRight size={15} />
+            </Link>
+          </div>
+          <ReportList reports={reports.slice(0, 2)} title="No recent analyses" />
+        </section>
+        <section className="dashboard-history-panel" aria-labelledby="saved-heading">
+          <div className="list-heading">
+            <h2 id="saved-heading"><Bookmark size={18} aria-hidden="true" /> Saved Reports</h2>
+            <Link className="text-link" to="/dashboard/saved">
+              View all <span className="sr-only">saved reports</span><ArrowRight size={15} />
+            </Link>
+          </div>
+          <ReportList reports={saved.slice(0, 2)} title="No saved reports" description="Save a report to return to it here." />
+        </section>
       </div>
-      <ReportList reports={reports.slice(0, 4)} />
-    </>
+    </div>
   )
 }
 
