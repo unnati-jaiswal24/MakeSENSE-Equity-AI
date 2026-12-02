@@ -19,5 +19,19 @@
       "debt": 32,
       "equity": 80
     }
+  ],
+  "overview": "Demo Manufacturing makes and sells industrial products. It earns revenue by selling those products and keeps what is left after expenses and taxes as net profit.",
+  "quoteDate": "31 March 2025",
+  "quotes": [
+    {
+      "exchange": "NSE",
+      "identifier": "DEMO-NSE",
+      "close": 245.5
+    },
+    {
+      "exchange": "BSE",
+      "identifier": "DEMO-BSE",
+      "close": 245.4
+    }
   ]
 }

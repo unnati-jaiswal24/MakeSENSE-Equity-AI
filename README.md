@@ -196,7 +196,7 @@ In another terminal:
 curl --fail -X POST http://localhost:3000/research -H 'Content-Type: application/json' -d '{"symbol":"DEMO"}' -o DEMO-equity-research.pdf
 ```
 
-The sample report shows 20% revenue growth, 15% net profit margin, and a 0.40x debt-to-equity ratio. The client directory is reserved for the UI.
+The three-page sample PDF includes a report-details panel, lavender metric cards, a two-year revenue chart and comparison table, a glossary, and fictional NSE/BSE closing prices. It shows 20% revenue growth, 15% net profit margin, and a 0.40x debt-to-equity ratio. The client directory is reserved for the UI.
 
 ## Current Development Status
 

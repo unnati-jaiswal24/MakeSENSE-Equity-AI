@@ -20,7 +20,7 @@ router.post('/', async (req, res) => {
   if (findings.length) return res.status(422).json({ stage: 'verification', findings })
 
   const { periods, ...company } = research
-  const report = { ...company, years: periods.map(period => period.year), metrics }
+  const report = { ...company, periods, years: periods.map(period => period.year), metrics }
   const check = documentCheckAgent(report)
   if (check.status !== 'pass') {
     return res.status(422).json({ stage: 'document_check', findings: check.findings })
