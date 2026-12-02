@@ -18,7 +18,7 @@ module.exports = function pdfInspector(report) {
         Number.isFinite(quote.close) && quote.close > 0
       ))) findings.push('Expected dated mock closing prices for NSE and BSE')
 
-  for (const metric of ['revenueGrowth', 'profitMargin', 'debtToEquity']) {
+  for (const metric of ['revenueGrowth', 'profitGrowth', 'profitMargin', 'debtChange', 'debtChangePercent', 'debtToEquity']) {
     const value = report.metrics[metric]
     if (value !== null && !Number.isFinite(value)) findings.push(`Invalid report metric: ${metric}`)
   }

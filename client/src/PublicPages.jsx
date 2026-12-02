@@ -22,10 +22,16 @@ export function ExploreCompanies() {
     <PublicPage title="Explore Companies" description="Find an Indian listed company and open its research workspace.">
       <label className="directory-search">
         Search by company name or NSE/BSE ticker
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <input
+          type="search"
+          aria-label="Search companies by name, NSE ticker, or BSE code"
+          placeholder="Try HDFC Bank, TCS, or 500180"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
       </label>
       {companies.length ? (
-        <div className="grid-three">
+        <div className="grid-three" aria-live="polite" aria-label={`${companies.length} matching companies`}>
           {companies.map((company) => <CompanyCard key={company.ticker} company={company} />)}
         </div>
       ) : <EmptyState title="No matching companies"><p>Try a company name, ticker, or BSE code.</p></EmptyState>}

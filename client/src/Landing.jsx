@@ -9,6 +9,7 @@ import {
 import { Link } from 'react-router-dom'
 import { ButtonLink, Footer } from './components'
 import CompanyShowcase from './CompanyShowcase'
+import CompanyMarquee from './CompanyMarquee'
 
 const features = [
   [
@@ -53,6 +54,7 @@ export default function Landing() {
           <CompanyShowcase />
         </div>
       </section>
+      <CompanyMarquee />
       <section className="section wrap">
         <div className="section-heading">
           <div className="eyebrow">Research tools</div>

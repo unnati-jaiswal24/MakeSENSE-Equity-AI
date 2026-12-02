@@ -1,209 +1,114 @@
 # MakeSENSE Equity AI
-### Autonomous AI-Powered Equity Research Agent
 
-MakeSENSE Equity AI is an autonomous financial research platform designed to automate equity analysis of publicly listed companies in India (NSE and BSE).
+MakeSENSE is an academic equity-research demo for Indian listed companies. The backend accepts a company symbol, runs a bounded LangGraph workflow against one **synthetic** fixture (`DEMO`), checks calculated financial metrics, and returns a one-page beginner research PDF. The React app provides company discovery pages and browser-local previews, plus a separate button to request the supported backend sample PDF. It does not provide live market data, LLM-generated analysis, investment advice, or authentication.
 
-Unlike a traditional chatbot, MakeSENSE uses a multi-agent workflow to plan research, retrieve financial data, calculate financial metrics, analyze competitors, identify risks, verify findings and generate structured, evidence-backed equity research reports.
+## Current capabilities
 
-The goal is to reduce manual research effort while improving transparency, consistency, accuracy and reproducibility.
+- Search a six-company informational directory in the React/Vite frontend.
+- Create and save clearly marked demo previews in browser local storage.
+- Request and open/download the actual synthetic backend PDF from the Research workspace.
+- Request a PDF from the Express API for the `DEMO` fixture.
+- Run LangGraph input validation, intent routing, fixture retrieval, metric calculation, and verification.
+- Check the report structure before rendering the PDF.
+- Reject unknown fixture symbols, unsupported advice/comparison queries, malformed inputs, and incomplete financial data.
 
----
+All financial values in the report endpoint come from `server/fixtures/companyFinancialData.json` and are fictional. The homepage's showcase data is also illustrative. Neither is current market data.
 
-## Project Overview
-
-Financial research often requires collecting information from multiple sources, including financial statements, stock market data, annual reports, quarterly results and company disclosures.
-
-MakeSENSE Equity AI addresses this challenge through an autonomous agentic AI system that performs structured financial research with minimal human intervention.
-
-**Input:** Company name or ticker symbol, analysis period and optional competitors.
-
-**Output:** A comprehensive PDF equity research report containing financial metrics, historical trends, peer comparisons, risk analysis, source citations and an execution log.
-
----
-
-## Key Features
-
-- **Autonomous Research Planning:** Creates a structured research plan based on the selected company and analysis period.
-- **Financial Data Acquisition:** Retrieves financial statements, historical prices, quarterly results and company disclosures.
-- **Data Normalization:** Standardizes reporting periods, units, currencies and financial statement formats.
-- **Financial Analysis:** Calculates revenue growth, profit margins, ROE, ROCE, EPS, P/E, debt-to-equity and free cash flow.
-- **Competitor Benchmarking:** Identifies relevant industry peers and compares their financial performance.
-- **Bull and Bear Case Analysis:** Evaluates business strengths, weaknesses and potential financial risks.
-- **Evidence Verification:** Checks important claims against source documents and independently validates financial calculations.
-- **Automated PDF Generation:** Produces structured equity research reports with charts, tables and citations.
-- **Execution Tracking:** Maintains tool-call logs, source timestamps, calculation methods and validation results.
-
----
-
-## Agentic AI Architecture
-
-MakeSENSE Equity AI follows an eight-stage autonomous workflow.
-
-| Stage | Specialized Agent | Responsibility |
-|---|---|---|
-| 1 | Research Planning Agent | Plans the investigation and creates a data checklist |
-| 2 | Data Acquisition Agent | Retrieves financial data and company disclosures |
-| 3 | Data Normalization Agent | Cleans and standardizes retrieved information |
-| 4 | Financial Analysis Agent | Calculates ratios and analyzes financial trends |
-| 5 | Competitor Analysis Agent | Identifies and compares industry peers |
-| 6 | Research & Risk Analysis Agent | Generates evidence-supported bull and bear cases |
-| 7 | Verification Agent | Validates claims, sources and financial calculations |
-| 8 | Report Generation Agent | Generates the final PDF research report |
-
-Stages 4, 5 and 6 are designed to execute in parallel after data normalization.
-
-The verification stage includes independent calculation checks, source matching and bounded retries for failed retrievals.
-
----
-
-## Technology Stack
-
-| Component | Planned Technologies |
-|---|---|
-| Frontend | React.js, Vite, Tailwind CSS |
-| Backend | Node.js, Express.js, REST APIs |
-| AI & LLM | Gemini API / OpenAI API |
-| Agent Orchestration | LangGraph or equivalent stateful workflow orchestrator |
-| Financial Calculations | Python / JavaScript |
-| Database | PostgreSQL |
-| ORM | To be finalized |
-| Document Processing | PDF text and table extraction |
-| Report Generation | Server-side PDF generation |
-| External Data | Authorized financial-data APIs, NSE/BSE disclosures and company investor-relations sources |
-
-*Technology and external API choices are subject to implementation and availability verification.*
-
----
-
-## System Architecture
-
-The application is organized into the following layers:
-
-1. **Presentation Layer:** React-based interface for company selection, research status, results and report downloads.
-2. **API and Job Layer:** Express REST APIs and background job processing for long-running research tasks.
-3. **Agent Orchestration Layer:** Stateful workflow managing agent execution, checkpoints, retries and timeouts.
-4. **Tool Layer:** Financial-data clients, document extraction, calculation engine and PDF generation.
-5. **Data Layer:** PostgreSQL database, document storage and execution logs.
-6. **External Sources:** Financial-data APIs, NSE/BSE disclosures and company investor-relations websites.
-
----
-
-## Project Workflow
+## Architecture
 
 ```text
-       User Input
-           |
-           v
-   Research Planning Agent
-           |
-           v
-   Data Acquisition Agent
-           |
-           v
-   Data Cleaning & Normalization
-           |
-           v
-      Parallel Execution
-      /       |        \
-     v        v         v
- Financial  Competitor  Research &
- Analysis   Analysis   Risk Analysis
-     \        |         /
-      \       |        /
-           v
-    Verification Agent
-           |
-       Validation
-           |
-           v
-   Report Generation Agent
-           |
-           v
-    Final PDF Research
-          Report
+React + Vite UI ── local preview/search ── browser localStorage
+        └──────── backend sample PDF ───────┐
+                                            v
+
+POST /research ── Express ── bounded Python process ── LangGraph
+                                           │               ├─ validate + classify
+                                           │               ├─ read DEMO JSON fixture
+                                           │               ├─ calculate + verify metrics
+                                           └─ PDFKit ◀──── report validation
 ```
 
----
+The API's Python subprocess has an 8 second timeout and a 1 MiB output limit. The graph is acyclic with a recursion limit of 20. Local research previews remain separate and never claim LangGraph execution. There are no LLM calls or external tools/APIs in the current implementation. See [`documentation/architecture.md`](documentation/architecture.md), [`documentation/architecture_diagram.mmd`](documentation/architecture_diagram.mmd), and [`documentation/workflow_diagram.mmd`](documentation/workflow_diagram.mmd).
 
-## Team and Responsibilities
+## Technology
 
-| Team Member | Responsibility |
-|---|---|
-| Unnati Jaiswal | Agent Orchestration, Workflow and Backend |
-| Vani Bansal | Financial Data Acquisition, Normalization and Data Model |
-| Sumayya Khan | Financial Calculations and Competitor Analysis |
-| Prachi Chaurasiya | Verification, Report Generation and Frontend |
+- Frontend: React 19, React Router, Vite, Recharts, Lucide.
+- API and PDF: Node.js, Express 5, PDFKit.
+- Workflow: Python 3.10+ and LangGraph.
+- Evaluation: pytest and a deterministic Python evaluation runner.
 
----
+## Setup
 
-## Development Roadmap
+Prerequisites: Node.js 20.19+ or 22.12+, Python 3.10+, pip.
 
-The proposed MVP follows a four-week development plan.
+Install and run the frontend:
 
-- **Week 1 – Setup and Data:** Repository setup, API integration, company identification and financial data model.
-- **Week 2 – Financial Analysis:** Financial ratio calculations, historical trends and competitor comparisons.
-- **Week 3 – Agentic Workflow:** Agent orchestration, research retrieval, verification and failure recovery.
-- **Week 4 – Integration and Testing:** PDF generation, frontend integration, evaluation and demonstration.
+```bash
+cd client
+npm ci
+npm run dev
+```
 
----
-
-## Evaluation Metrics
-
-The following are proposed project targets, not yet measured results.
-
-| Evaluation Metric | Proposed Target |
-|---|---|
-| Financial Ratio Accuracy | At least 98% |
-| Claims with Valid Citations | At least 95% |
-| Required Data Retrieval | At least 90% |
-| Competitor Comparison Completeness | At least 90% |
-| Report Generation Success | At least 95% |
-| Automatic Recovery from Transient Failures | At least 80% |
-
----
-
-## Project Scope and Limitations
-
-The initial version focuses on Indian equities listed on NSE and BSE.
-
-The MVP focuses on a limited set of companies and financial metrics.
-
-The following are outside the current scope:
-
-- Advanced valuation models.
-- Real-time market streaming.
-- Portfolio management.
-- Brokerage integrations.
-- Stock trading and trade execution.
-
-**Disclaimer:** MakeSENSE Equity AI is an academic research project. Its reports are preliminary research aids and do not constitute investment advice, buy/sell recommendations or guaranteed financial predictions.
-
----
-
-## Run the backend MVP
-
-The backend ships with a synthetic `DEMO` company fixture. It runs research, calculation, verification, and document checks in sequence before generating the PDF. The verification agent checks the arithmetic. The document check agent validates the structured report's company, periods, units, and source reference before rendering. A failed check returns HTTP 422 with findings.
+Install and run the API (in another terminal):
 
 ```bash
 cd server
 npm install
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 npm start
 ```
 
-In another terminal:
+Optional environment settings: `PORT` (Express port, default `3000`) and `PYTHON_BIN` (Python executable, default `python3`). No API keys or `.env` file are required. If Python uses a virtual environment, set `PYTHON_BIN` to its interpreter path or activate it before starting Node.
+
+Request the sample PDF:
 
 ```bash
-curl --fail -X POST http://localhost:3000/research -H 'Content-Type: application/json' -d '{"symbol":"DEMO"}' -o DEMO-equity-research.pdf
+curl --fail -X POST http://localhost:3000/research \
+  -H 'Content-Type: application/json' \
+  -d '{"symbol":"DEMO"}' \
+  -o DEMO-equity-research.pdf
 ```
 
-The three-page sample PDF includes a report-details panel, lavender metric cards, a two-year revenue chart and comparison table, a glossary, and fictional NSE/BSE closing prices. It shows 20% revenue growth, 15% net profit margin, and a 0.40x debt-to-equity ratio. See the [frontend setup guide](client/README.md) to run the research workspace.
+`POST /research` accepts `{ "symbol": "DEMO" }` or a supported query containing `DEMO`. Unknown symbols return 404; invalid input returns 400; unsupported intents and validation failures return a structured error response. The PDF contains a synthetic-data disclaimer.
 
-## Current Development Status
+## Tests and evaluation
 
-The project is under development. Features, integrations and evaluation targets described above represent the planned system unless explicitly marked as implemented.
+From the repository root, with LangGraph and pytest installed:
 
----
+```bash
+python3 -m pytest -q server/tests
+python3 -m server.evaluation.run_evaluation
+npm --prefix server test
+npm --prefix server run report
+```
 
-## License
+The evaluation runner executes the JSON cases and writes raw results to `server/evaluation/evaluation_results.json`. API, LLM, and external-tool outage cases are marked not applicable because those integrations do not exist. The measured score is limited to deterministic workflow behavior, not answer relevance or live-data reliability. See `server/evaluation/evaluation_summary.md` for the latest run.
 
-To be decided.
+For the Python test dependency, install `server/requirements-dev.txt` in the same virtual environment.
+
+The report command builds `documentation/project_report.pdf` from the latest raw evaluation results. Frontend checks:
+
+```bash
+cd client
+npm test
+npm run build
+```
+
+## Project materials
+
+- [`documentation/project_audit.md`](documentation/project_audit.md) records verified implementation, gaps, and the work checklist.
+- [`documentation/project_report.md`](documentation/project_report.md) is the concise technical report; the PDF is in `documentation/project_report.pdf`.
+- [`demo/demo_script.md`](demo/demo_script.md) contains a 4–6 minute walkthrough based on the current app.
+- Team names and role descriptions are retained from the original README and were confirmed for inclusion by the project owner.
+
+## Known limitations
+
+- Only `DEMO` is available to the backend report workflow, and its values are synthetic.
+- The public company directory and homepage showcase use local illustrative data; only the explicit backend sample action calls the report API.
+- There is no LLM, live market API, annual-report retrieval, comparison workflow, database, account system, or frontend PDF-download integration.
+- Intent routing is conservative keyword logic, not a trained classifier.
+- Current evaluation covers the local graph and its guardrails only.
+
+This academic demo is for research and education, not a recommendation to buy, sell, or hold any security.

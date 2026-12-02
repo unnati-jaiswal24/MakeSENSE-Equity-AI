@@ -102,6 +102,7 @@ export const researchService = {
     if (!company) throw new Error('Select a company to continue.')
     const report = {
       id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
       company,
       year,
       basis,

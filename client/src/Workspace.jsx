@@ -6,6 +6,8 @@ import {
   Clock,
   Building2,
   FileText,
+  Download,
+  ExternalLink,
   Search,
   ShieldCheck,
   X,
@@ -25,6 +27,7 @@ import {
   researchService,
   stages,
 } from './researchService'
+import { requestResearchPdf } from './researchApi'
 
 export function WorkspaceLayout() {
   return (
@@ -108,12 +111,66 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
           </span>
           <h3>{report.company.name}</h3>
           <p>{report.company.ticker} · {report.year} · {report.basis}</p>
+          <p className="report-created-date">
+            Created {report.createdAt ? new Date(report.createdAt).toLocaleString() : 'date unavailable'}
+          </p>
           <Link className="text-link" to={'/reports/' + report.id}>
             View report <ArrowRight size={16} />
           </Link>
         </article>
       ))}
     </div>
+  )
+}
+
+function BackendSampleReport() {
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [pdf, setPdf] = useState(null)
+
+  useEffect(() => {
+    const url = pdf?.url
+    return () => { if (url) URL.revokeObjectURL(url) }
+  }, [pdf?.url])
+
+  async function generatePdf() {
+    setLoading(true)
+    setError('')
+    setPdf(null)
+    try {
+      const response = await requestResearchPdf({ symbol: 'DEMO' })
+      setPdf({ ...response, url: URL.createObjectURL(response.blob) })
+    } catch (failure) {
+      setError(failure.message || 'The backend sample report could not be generated.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <section className="card backend-sample-report" aria-labelledby="backend-sample-heading">
+      <div>
+        <span className="eyebrow">Backend integration</span>
+        <h2 id="backend-sample-heading">Try the backend PDF workflow</h2>
+        <p>This calls the existing research API with its supported DEMO fixture. The financial data is synthetic and separate from local previews.</p>
+      </div>
+      <button className="button" type="button" onClick={generatePdf} disabled={loading}>
+        {loading ? 'Generating sample PDF…' : 'Generate backend sample PDF'}
+      </button>
+      {loading && <p role="status">Waiting for the backend research workflow…</p>}
+      {error && <ErrorState>{error}</ErrorState>}
+      {pdf && (
+        <div className="backend-pdf-result" aria-live="polite">
+          <p>Backend PDF generated from the synthetic DEMO fixture.</p>
+          <a className="text-link" href={pdf.url} target="_blank" rel="noreferrer">
+            <ExternalLink size={16} /> Open PDF
+          </a>
+          <a className="text-link" href={pdf.url} download={pdf.filename}>
+            <Download size={16} /> Download PDF
+          </a>
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -407,10 +464,11 @@ export function Research() {
             </div>
           </fieldset>
           <button className="button" disabled={!ticker}>
-            Start Analysis <ArrowRight size={17} />
+            Create Research Preview <ArrowRight size={17} />
           </button>
         </form>
       )}
+      <BackendSampleReport />
     </>
   )
 }

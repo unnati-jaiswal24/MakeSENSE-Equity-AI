@@ -1,0 +1,17 @@
+flowchart TD
+  Start([Request]) --> Validate[Validate symbol and query]
+  Validate -->|invalid| Error([Structured error])
+  Validate -->|valid| Intent[Classify supported research intent]
+  Intent -->|unsupported| Error
+  Intent -->|company research| Retrieve[Read local DEMO fixture]
+  Retrieve -->|unknown or unavailable| Error
+  Retrieve -->|fixture found| Calculate[Calculate financial metrics in Python]
+  Calculate -->|missing or invalid values| Error
+  Calculate --> Verify[Recompute metrics and verify source]
+  Verify -->|mismatch| Error
+  Verify -->|verified| DocumentCheck[Validate PDF report data]
+  DocumentCheck -->|invalid| Error
+  DocumentCheck -->|valid| PDF[Render one-page A4 PDF with PDFKit]
+  PDF --> Response([Return application/pdf])
+
+  LLM[No LLM configured] -. No generated narrative .-> PDF
