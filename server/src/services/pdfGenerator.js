@@ -37,8 +37,8 @@ function badge(doc, label, x, y, w, positive) {
 
 function chart(doc, periods) {
   const x = left + 52
-  const top = 322
-  const plotHeight = 118
+  const top = 334
+  const plotHeight = 106
   const bottom = top + plotHeight
   const plotWidth = content - 55
   const values = periods.flatMap(period => [period.revenue, period.profit])
