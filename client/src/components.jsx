@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react'
+import { showcaseData } from './showcaseData'
 
 export function Brand() {
   return (
@@ -33,6 +34,7 @@ export function Brand() {
 const publicLinks = [
   ['/', 'Home'],
   ['/explore-companies', 'Explore Companies'],
+  ['/dashboard', 'Dashboard'],
   ['/how-it-works', 'How It Works'],
   ['/about', 'About'],
 ]
@@ -134,6 +136,8 @@ export function Sidebar() {
 }
 
 export function CompanyCard({ company }) {
+  const sample = showcaseData.find((entry) => entry.company.ticker === company.ticker && Number.isFinite(entry.price))
+  const movement = sample ? ((sample.price - sample.previousClose) / sample.previousClose) * 100 : null
   return (
     <article className="card company-card">
       <div className="company-top">
@@ -145,6 +149,22 @@ export function CompanyCard({ company }) {
       <h3>{company.name}</h3>
       <p className="ticker">NSE: {company.ticker}</p>
       <p>{company.description}</p>
+      {sample ? (
+        <div className="directory-sample" aria-label="Illustrative stock information">
+          <div className="directory-sample-heading">
+            <span className="pill">Sample data</span>
+            <span>{sample.date}</span>
+          </div>
+          <div className="directory-sample-price">
+            <strong>₹{sample.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+            <span className={movement < 0 ? 'negative' : 'positive'}>
+              {movement > 0 ? '+' : ''}{movement.toFixed(2)}%
+            </span>
+          </div>
+        </div>
+      ) : (
+        <p className="directory-data-unavailable">Sample stock figures unavailable.</p>
+      )}
       <Link className="text-link" to={'/research?company=' + company.ticker}>
         Analyze Company <ArrowRight size={16} />
       </Link>

@@ -1,0 +1,63 @@
+const assert = require('node:assert/strict')
+const { after, before, test } = require('node:test')
+const app = require('../src/app')
+
+let server
+let baseUrl
+
+before(async () => {
+  server = app.listen(0)
+  await new Promise(resolve => server.once('listening', resolve))
+  baseUrl = `http://127.0.0.1:${server.address().port}`
+})
+
+after(async () => {
+  if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+})
+
+test('known synthetic fixture returns a generated PDF', async () => {
+  const response = await fetch(`${baseUrl}/research`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'demo' }),
+  })
+  const bytes = Buffer.from(await response.arrayBuffer())
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type'), /application\/pdf/)
+  assert.match(bytes.toString('ascii', 0, 4), /%PDF/)
+  assert.equal((bytes.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1, 'report should contain exactly one page')
+})
+
+test('unknown company returns a structured 404', async () => {
+  const response = await fetch(`${baseUrl}/research`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'UNKNOWN' }),
+  })
+  assert.equal(response.status, 404)
+  assert.match((await response.json()).error, /unavailable/i)
+})
+
+test('unsupported comparison is stopped before report generation', async () => {
+  const response = await fetch(`${baseUrl}/research`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'DEMO', query: 'Compare DEMO with another company' }),
+  })
+  assert.equal(response.status, 422)
+  assert.equal((await response.json()).stage, 'unsupported')
+})
+
+test('malformed JSON receives a structured 400', async () => {
+  const response = await fetch(`${baseUrl}/research`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{',
+  })
+  assert.equal(response.status, 400)
+  assert.match((await response.json()).error, /valid JSON/i)
+})
+
+test('oversized request receives a structured 413', async () => {
+  const response = await fetch(`${baseUrl}/research`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'DEMO', query: 'x'.repeat(9000) }),
+  })
+  assert.equal(response.status, 413)
+})

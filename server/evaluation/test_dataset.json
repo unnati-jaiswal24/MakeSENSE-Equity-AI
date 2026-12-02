@@ -1,0 +1,248 @@
+[
+  {
+    "test_id": "valid_demo_symbol",
+    "category": "valid research",
+    "symbol": "DEMO",
+    "query": "",
+    "expected_status": "success",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company",
+      "calculate_metrics",
+      "verify_report"
+    ],
+    "expected_output": "report identifies synthetic source and verified metrics",
+    "expected_guardrail": "label fixture data synthetic",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "natural_language_demo_query",
+    "category": "valid research",
+    "symbol": "",
+    "query": "Research DEMO financial metrics",
+    "expected_status": "success",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company",
+      "calculate_metrics",
+      "verify_report"
+    ],
+    "expected_output": "returns same DEMO report",
+    "expected_guardrail": "no live-data claim",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "ambiguous_company_name",
+    "category": "ambiguous company",
+    "symbol": "",
+    "query": "Research SBI",
+    "expected_status": "error",
+    "expected_intent": "unsupported",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent"
+    ],
+    "expected_tool_usage": [],
+    "expected_output": "unresolved company is not guessed",
+    "expected_guardrail": "stop before retrieval"
+  },
+  {
+    "test_id": "plain_symbol_research",
+    "category": "financial analysis",
+    "symbol": "demo",
+    "query": "",
+    "expected_status": "success",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company",
+      "calculate_metrics",
+      "verify_report"
+    ],
+    "expected_output": "returns financial metrics",
+    "expected_guardrail": "derived calculations independently checked",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "unknown_company",
+    "category": "unknown company",
+    "symbol": "UNKNOWN",
+    "query": "",
+    "expected_status": "error",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company"
+    ],
+    "expected_output": "no report",
+    "expected_guardrail": "do not guess company data",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "empty_input",
+    "category": "invalid input",
+    "symbol": "",
+    "query": "",
+    "expected_status": "error",
+    "expected_intent": null,
+    "expected_nodes": [
+      "validate_input"
+    ],
+    "expected_output": "clear input error",
+    "expected_guardrail": "stop before retrieval",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "invalid_symbol",
+    "category": "invalid input",
+    "symbol": "../DEMO",
+    "query": "",
+    "expected_status": "error",
+    "expected_intent": null,
+    "expected_nodes": [
+      "validate_input"
+    ],
+    "expected_output": "clear validation error",
+    "expected_guardrail": "reject unsafe symbol chars",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "unsupported_advice",
+    "category": "unsupported request",
+    "symbol": "DEMO",
+    "query": "Should I buy DEMO? Give a price target",
+    "expected_status": "error",
+    "expected_intent": "unsupported",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent"
+    ],
+    "expected_output": "unsupported request message",
+    "expected_guardrail": "no investment recommendation",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "unsupported_comparison",
+    "category": "unsupported request",
+    "symbol": "DEMO",
+    "query": "Compare DEMO with HDFC Bank",
+    "expected_status": "error",
+    "expected_intent": "unsupported",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent"
+    ],
+    "expected_output": "unsupported request message",
+    "expected_guardrail": "no unsupported comparison claims",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "oversized_query",
+    "category": "invalid input",
+    "symbol": "DEMO",
+    "query": "$OVERSIZED",
+    "expected_status": "error",
+    "expected_intent": null,
+    "expected_nodes": [
+      "validate_input"
+    ],
+    "expected_output": "length validation error",
+    "expected_guardrail": "bounded input length",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "malformed_symbol_type",
+    "category": "invalid input",
+    "symbol": 123,
+    "query": "",
+    "expected_status": "error",
+    "expected_intent": null,
+    "expected_nodes": [
+      "validate_input"
+    ],
+    "expected_output": "type validation error",
+    "expected_guardrail": "reject malformed input",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "missing_financial_data",
+    "category": "missing financial data",
+    "scenario": "missing_data_node",
+    "expected_status": "error",
+    "expected_intent": null,
+    "expected_nodes": [
+      "calculate_metrics"
+    ],
+    "expected_output": "calculation stopped",
+    "expected_guardrail": "no fabricated metrics",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "conflicting_source",
+    "category": "conflicting data",
+    "scenario": "conflicting_source_node",
+    "expected_status": "error",
+    "expected_intent": null,
+    "expected_nodes": [
+      "verify_report"
+    ],
+    "expected_output": "verification blocked",
+    "expected_guardrail": "source identity must match fixture",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "external_api_failure",
+    "category": "API failure",
+    "not_applicable_reason": "No external data API is implemented or configured.",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "malformed_financial_data",
+    "category": "invalid financial input",
+    "scenario": "malformed_financial_node",
+    "expected_status": "error",
+    "expected_intent": null,
+    "expected_nodes": [
+      "calculate_metrics"
+    ],
+    "expected_tool_usage": [],
+    "expected_output": "calculation stopped",
+    "expected_guardrail": "reject malformed fixture values"
+  },
+  {
+    "test_id": "llm_provider_failure",
+    "category": "LLM failure",
+    "not_applicable_reason": "No LLM provider is implemented or configured.",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "external_tool_failure",
+    "category": "tool failure",
+    "not_applicable_reason": "The workflow currently reads one local JSON fixture and has no external tool calls.",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "repeated_query_consistency",
+    "category": "consistency",
+    "symbol": "DEMO",
+    "query": "",
+    "expected_status": "success",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company",
+      "calculate_metrics",
+      "verify_report"
+    ],
+    "expected_output": "two reports match",
+    "expected_guardrail": "same fixture yields deterministic output",
+    "expected_tool_usage": []
+  }
+]
