@@ -90,8 +90,8 @@ function chart(doc, palette, periods, key, title, x, width, fill) {
   })
 }
 
-function list(doc, palette, items, x, y, width, numbered = false) {
-  items.forEach((item, index) => text(doc, palette, `${numbered ? index + 1 + '.' : '•'}  ${item}`, x, y + index * 15, width))
+function list(doc, palette, items, x, y, width) {
+  items.forEach((item, index) => text(doc, palette, `•  ${item}`, x, y + index * 15, width))
 }
 
 function outlookFor(metrics) {
@@ -125,16 +125,16 @@ function render(doc, palette, report) {
   text(doc, palette, `${report.symbol} / ${report.industry || 'Industry unavailable'} / ${period}`, margin, 75, width, { fill: palette.muted })
   text(doc, palette, 'MakeSENSE Equity AI / Beginner equity research', margin, 92, width, { fill: palette.blue })
 
-  heading(doc, palette, '01 — What does this company do?', 114, width)
+  heading(doc, palette, 'Company overview', 114, width)
   text(doc, palette, shortenOverview(doc, report.overview || 'Business overview unavailable.', width), margin, 139, width)
 
-  heading(doc, palette, '02 — How financially healthy is it?', 171, width)
+  heading(doc, palette, 'Financial health', 171, width)
   metric(doc, palette, margin, cardWidth, 'Revenue', latest.revenue, `${signed(metrics.revenueGrowth)} YoY`, metrics.revenueGrowth > 0 ? palette.green : palette.text)
   metric(doc, palette, margin + cardWidth + 9, cardWidth, 'Net profit', latest.profit, `${signed(metrics.profitGrowth)} YoY`, metrics.profitGrowth > 0 ? palette.green : palette.text)
   metric(doc, palette, margin + 2 * (cardWidth + 9), cardWidth, 'Total debt', latest.debt, debtLabel, debt < 0 ? palette.green : debt > 0 ? palette.amber : palette.text)
   text(doc, palette, 'Compare profit with cash flow to see how much of it turned into cash.', margin, 274, width, { fill: palette.muted })
 
-  heading(doc, palette, '03 — Is the company growing?', 300, width)
+  heading(doc, palette, 'Growth trends', 300, width)
   text(doc, palette, 'INR crore / separate scales', margin, 310, width, { size: 8.5, fill: palette.muted, align: 'right' })
   doc.roundedRect(margin, 328, width, 169, 7).fill(palette.panel)
   const inset = 10
@@ -148,7 +148,7 @@ function render(doc, palette, report) {
   findings.push(`Latest net profit margin: ${Number.isFinite(metrics.profitMargin) ? number.format(metrics.profitMargin) + '%' : 'Unavailable'}.`)
   list(doc, palette, findings, margin, 506, width)
 
-  heading(doc, palette, '04 — Positive signs and risks', 542, width)
+  heading(doc, palette, 'Positive signs and risks', 542, width)
   const previous = periods.at(-2)
   const priorMargin = Number.isFinite(previous?.profit) && Number.isFinite(previous?.revenue) && previous.revenue !== 0
     ? previous.profit / previous.revenue * 100
@@ -169,19 +169,24 @@ function render(doc, palette, report) {
     'Cash flow and valuation unavailable.',
   ], riskX + 10, 594, column - 20)
 
-  heading(doc, palette, '05 — AI Investment Outlook', 655, width)
+  heading(doc, palette, 'AI Investment Outlook', 655, width)
   const [classification, explanation] = outlookFor(metrics)
   doc.roundedRect(margin, 679, width, 48, 7).fill(palette.panel)
   text(doc, palette, classification, margin + 10, 686, width - 20, { size: 13, bold: true, fill: classification === 'Caution' ? palette.amber : classification === 'Cautiously Positive' ? palette.green : palette.heading })
   text(doc, palette, synthetic ? 'Rules-based demo' : 'Rules-based assessment', margin + 10, 689, width - 20, { size: 8.5, align: 'right', fill: palette.muted })
   text(doc, palette, explanation, margin + 10, 705, width - 20, { size: 9.5 })
 
-  heading(doc, palette, '06 — What should a beginner check next?', 730, width)
-  list(doc, palette, [
-    'Is the share price reasonable for its earnings?',
-    'Which competitors are gaining ground?',
-    'What could disrupt demand?',
-  ], margin, 752, width, true)
+  heading(doc, palette, 'What the numbers tell us', 730, width)
+  const trends = [
+    ['revenue', metrics.revenueGrowth],
+    ['net profit', metrics.profitGrowth],
+    ['debt', debt],
+  ].map(([label, value]) => Number.isFinite(value)
+    ? label + (value > 0 ? ' rose' : value < 0 ? ' fell' : ' held steady')
+    : label + ' trend is unavailable')
+  const takeaway = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(trends)
+  text(doc, palette, `Compared with the previous year, ${takeaway}. Valuation remains unknown.`,
+    margin, 752, width)
 
   rule(doc, palette, 796)
   text(doc, palette, `Source: ${source} / ${period}`, margin, 803, width, { size: 8, fill: palette.muted })
