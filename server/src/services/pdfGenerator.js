@@ -150,9 +150,23 @@ function render(doc, palette, report) {
   const priorMargin = Number.isFinite(previous?.profit) && Number.isFinite(previous?.revenue) && previous.revenue !== 0
     ? previous.profit / previous.revenue * 100
     : null
+  const marginChange = Number.isFinite(priorMargin) && Number.isFinite(metrics.profitMargin)
+    ? metrics.profitMargin - priorMargin
+    : null
   const signs = [
-    Number.isFinite(priorMargin) && metrics.profitMargin > priorMargin && 'Profit margin improved.',
-  ].filter(Boolean)
+    metrics.revenueGrowth > 0 && 'Sales: Revenue increased.',
+    marginChange > 0 && 'Profitability: Profit margin improved.',
+    debt < 0 && 'Debt: Total debt decreased.',
+    !(marginChange > 0) && metrics.profitGrowth > 0 && 'Earnings: Net profit increased.',
+  ].filter(Boolean).slice(0, 3)
+  const risks = [
+    debt > 0 && 'Debt: Higher balance. Affordability unclear.',
+    metrics.revenueGrowth < 0 && 'Sales: Revenue declined.',
+    marginChange < 0 && 'Profitability: Profit margin fell.',
+    metrics.profitGrowth < 0 && 'Earnings: Net profit declined.',
+    'Cash flow: No figures available.',
+    'Valuation: No price-to-earnings data.',
+  ].filter(Boolean).slice(0, 3)
   const column = (width - 10) / 2
   const riskX = margin + column + 10
   doc.roundedRect(margin, 568, column, 77, 7).fill(palette.signsPanel)
@@ -160,9 +174,7 @@ function render(doc, palette, report) {
   text(doc, palette, 'Positive signs', margin + 10, 576, column - 20, { bold: true, fill: palette.green })
   list(doc, palette, signs.length ? signs : ['No improvement confirmed.'], margin + 10, 594, column - 20)
   text(doc, palette, 'Risks to investigate', riskX + 10, 576, column - 20, { bold: true, fill: palette.amber })
-  list(doc, palette, [
-    debt > 0 ? 'Whether higher debt is affordable is unclear.' : 'Check upcoming debt repayments.',
-  ], riskX + 10, 594, column - 20)
+  list(doc, palette, risks, riskX + 10, 594, column - 20)
 
   heading(doc, palette, 'AI Investment Outlook', 655, width)
   const [classification, explanation] = outlookFor(metrics)
