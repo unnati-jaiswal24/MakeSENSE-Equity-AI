@@ -109,8 +109,7 @@ export default function Landing() {
               <span /> Equity research for NSE &amp; BSE
             </div>
             <h1>
-              Make Smarter Investment Decisions with{' '}
-              <em>AI-Powered Research.</em>
+              Research Smarter. Understand Better. Invest Informed.
             </h1>
             <p>
               Analyze companies, understand financial performance, uncover

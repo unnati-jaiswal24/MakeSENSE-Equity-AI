@@ -21,23 +21,26 @@ function FinancialChart({ data, metric, color, compact = false }) {
           margin={{ top: 6, right: 6, left: 0, bottom: 0 }}
           accessibilityLayer
         >
-          <CartesianGrid stroke="#e5eee7" vertical={false} />
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
           <XAxis
             dataKey="year"
-            tick={{ fill: '#5c7066', fontSize: 11 }}
+            tick={{ fill: 'var(--chart-label)', fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           {!compact && (
             <YAxis
               width={44}
-              tick={{ fontSize: 11 }}
+              tick={{ fill: 'var(--chart-label)', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
           )}
           <Tooltip
-            cursor={{ fill: '#eaf4ee' }}
+            cursor={{ fill: 'var(--chart-hover)' }}
+            contentStyle={{ background: 'var(--white)', borderColor: 'var(--line)', borderRadius: 8 }}
+            labelStyle={{ color: 'var(--ink)' }}
+            itemStyle={{ color: 'var(--navy)' }}
             formatter={(value) => [
               '₹' + value + ' crore',
               metric === 'income' ? 'Total income' : 'Net profit',
@@ -56,8 +59,8 @@ function FinancialChart({ data, metric, color, compact = false }) {
   )
 }
 export const IncomeChart = (props) => (
-  <FinancialChart {...props} metric="income" color="#34836a" />
+  <FinancialChart {...props} metric="income" color="var(--income-bar)" />
 )
 export const ProfitChart = (props) => (
-  <FinancialChart {...props} metric="profit" color="#547286" />
+  <FinancialChart {...props} metric="profit" color="var(--profit-bar)" />
 )
