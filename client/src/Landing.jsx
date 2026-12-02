@@ -39,8 +39,13 @@ export default function Landing() {
         <HeroRibbons />
         <div className="wrap hero-grid">
           <div>
+            <div className="eyebrow hero-kicker">
+              <span /> Equity research for NSE &amp; BSE
+            </div>
             <h1>NEW TO INVESTING?</h1>
-            <p>Understand companies and explore the world of investing with AI.</p>
+            <p>
+              Understand companies and explore the world of investing with AI.
+            </p>
             <div className="actions">
               <ButtonLink to="/explore-companies">Explore Companies</ButtonLink>
             </div>
