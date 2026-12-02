@@ -86,3 +86,17 @@ test('unsupported and malformed ending years return structured errors', async ()
     assert.match((await response.json()).error, /financial year/i)
   }
 })
+
+test('explicit Light and Dark themes return separate single-page downloads', async () => {
+  for (const theme of ['light', 'dark']) {
+    const response = await fetch(`${baseUrl}/research`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol: 'DEMO', financialYear: 2025, theme }),
+    })
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('content-disposition'), new RegExp(`-equity-research-${theme}\\.pdf`))
+    const pdf = Buffer.from(await response.arrayBuffer())
+    assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1)
+  }
+})
