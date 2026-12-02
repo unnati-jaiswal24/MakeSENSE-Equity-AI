@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Landing from './Landing'
+import { About, ExploreCompanies, HowItWorks, Signup } from './PublicPages'
 import { Dashboard, Research, WorkspaceLayout } from './Workspace'
 import Report from './Report'
 import { ButtonLink, EmptyState, Navbar } from './components'
@@ -20,6 +21,10 @@ export default function App() {
       <main id="main-content">
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/explore-companies" element={<ExploreCompanies />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/signup" element={<Signup />} />
           <Route element={<WorkspaceLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route
