@@ -120,7 +120,7 @@ export const researchService = {
   },
   async downloadPdf(report) {
     if (!report.pdfUrl || report.verification?.status !== 'approved') {
-      throw new Error('PDF download is unavailable for demo reports.')
+      throw new Error('PDF download is unavailable for sample reports.')
     }
     const response = await fetch(report.pdfUrl)
     if (!response.ok) throw new Error('The report could not be downloaded.')

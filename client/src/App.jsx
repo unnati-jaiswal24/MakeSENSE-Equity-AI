@@ -46,8 +46,8 @@ export default function App() {
             path="/login"
             element={
               <div className="wrap section">
-                <EmptyState title="Sign-in is unavailable in demo mode">
-                  <ButtonLink to="/dashboard">Open demo workspace</ButtonLink>
+                <EmptyState title="Sign-in is unavailable in the sample workspace">
+                  <ButtonLink to="/dashboard">Open research workspace</ButtonLink>
                 </EmptyState>
               </div>
             }

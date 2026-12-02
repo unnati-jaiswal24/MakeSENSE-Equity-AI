@@ -120,9 +120,9 @@ function render(doc, palette, report) {
 
   doc.rect(0, 0, doc.page.width, doc.page.height).fill(palette.background)
   doc.rect(margin, 33, width, 2).fill(palette.blue)
-  if (synthetic) text(doc, palette, 'DEMO DATA', margin, 46, width, { size: 9, bold: true, fill: palette.amber, align: 'right' })
+  if (synthetic) text(doc, palette, 'SAMPLE DATA', margin, 46, width, { size: 9, bold: true, fill: palette.amber, align: 'right' })
   text(doc, palette, report.company, margin, 44, width - 80, { size: 24, fill: palette.heading, bold: true })
-  text(doc, palette, `${report.symbol} / ${report.industry || 'Industry unavailable'} / ${period}`, margin, 75, width, { fill: palette.muted })
+  text(doc, palette, `${synthetic ? 'SAMPLE' : report.symbol} / ${report.industry || 'Industry unavailable'} / ${period}`, margin, 75, width, { fill: palette.muted })
   text(doc, palette, 'MakeSENSE Equity AI / Beginner equity research', margin, 92, width, { fill: palette.blue })
 
   heading(doc, palette, 'Company overview', 114, width)
@@ -173,7 +173,7 @@ function render(doc, palette, report) {
   const [classification, explanation] = outlookFor(metrics)
   doc.roundedRect(margin, 679, width, 48, 7).fill(palette.panel)
   text(doc, palette, classification, margin + 10, 686, width - 20, { size: 13, bold: true, fill: classification === 'Caution' ? palette.amber : classification === 'Cautiously Positive' ? palette.green : palette.heading })
-  text(doc, palette, synthetic ? 'Rules-based demo' : 'Rules-based assessment', margin + 10, 689, width - 20, { size: 8.5, align: 'right', fill: palette.muted })
+  text(doc, palette, 'Rules-based assessment', margin + 10, 689, width - 20, { size: 8.5, align: 'right', fill: palette.muted })
   text(doc, palette, explanation, margin + 10, 705, width - 20, { size: 9.5 })
 
   heading(doc, palette, 'What the numbers tell us', 730, width)

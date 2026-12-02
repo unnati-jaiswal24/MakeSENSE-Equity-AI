@@ -43,7 +43,7 @@ const steps = [
   ['Select a company', 'Choose a listed company, reporting period, and financial reporting basis.'],
   ['Collect and analyze', 'Compare financial periods and review the company’s business and risks.'],
   ['Verify findings', 'The workflow checks calculations and report content before rendering a PDF.'],
-  ['Review your report', 'Read the results and review their source references when available. Demo previews use sample data.'],
+  ['Review your report', 'Read the results and review their source references when available. Previews use illustrative figures.'],
 ]
 
 export function HowItWorks() {
@@ -74,11 +74,11 @@ export function About() {
 
 export function Signup() {
   return (
-    <PublicPage title="Get Started" description="Explore the research workflow in the demo workspace.">
+    <PublicPage title="Get Started" description="Explore the research workflow in the sample workspace.">
       <div className="card feature">
-        <h2>Try the demo</h2>
-        <p>Account registration is unavailable in demo mode. You can explore companies and save demo reports in this browser.</p>
-        <ButtonLink to="/dashboard">Open demo workspace</ButtonLink>
+        <h2>Try a sample report</h2>
+        <p>Account registration is unavailable in the sample workspace. You can explore companies and save sample reports in this browser.</p>
+        <ButtonLink to="/dashboard">Open research workspace</ButtonLink>
       </div>
     </PublicPage>
   )

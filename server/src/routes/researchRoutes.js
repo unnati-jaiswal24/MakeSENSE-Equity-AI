@@ -38,7 +38,8 @@ router.post('/', async (req, res) => {
       return res.status(422).json({ stage: 'document_check', findings: check.findings })
     }
     const pdf = await pdfGenerator(report, theme)
-    const name = financialYear ? `${report.symbol}-FY${financialYear}` : report.symbol
+    const label = report.symbol === 'DEMO' ? 'SAMPLE' : report.symbol
+    const name = financialYear ? `${label}-FY${financialYear}` : label
     const suffix = theme ? '-' + theme : ''
     return res.attachment(`${name}-equity-research${suffix}.pdf`).type('application/pdf').send(pdf)
   } catch (error) {

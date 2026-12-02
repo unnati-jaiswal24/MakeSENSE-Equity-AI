@@ -129,7 +129,7 @@ export function Sidebar() {
         ))}
       </nav>
       <div className="sidebar-note">
-        <ShieldCheck size={17} /> Demo workspace
+        <ShieldCheck size={17} /> Sample workspace
       </div>
     </aside>
   )
@@ -216,7 +216,7 @@ export function ButtonLink({ to, children, secondary = false }) {
 }
 export function WorkflowProgress({ stages, active, done, error }) {
   return (
-    <ol className="workflow" aria-label="Demo workflow progress">
+    <ol className="workflow" aria-label="Sample workflow progress">
       {stages.map((label, index) => {
         const status =
           error === index

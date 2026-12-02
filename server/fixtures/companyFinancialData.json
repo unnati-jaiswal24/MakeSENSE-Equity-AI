@@ -1,6 +1,6 @@
 {
   "symbol": "DEMO",
-  "company": "Demo Manufacturing",
+  "company": "Sample Manufacturing",
   "currency": "INR",
   "unit": "crore",
   "source": "Synthetic fixture: companyFinancialData.json",
@@ -34,7 +34,7 @@
       "equity": 80
     }
   ],
-  "overview": "Demo Manufacturing makes and sells industrial products. It earns revenue by selling those products and keeps what is left after expenses and taxes as net profit.",
+  "overview": "Sample Manufacturing makes and sells industrial products. It earns revenue by selling those products and keeps what is left after expenses and taxes as net profit.",
   "quoteDate": "31 March 2025",
   "quotes": [
     {

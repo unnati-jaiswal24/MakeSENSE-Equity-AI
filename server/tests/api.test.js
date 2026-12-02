@@ -69,7 +69,7 @@ test('selected ending year generates its own single-page A4 PDF', async () => {
     body: JSON.stringify({ symbol: 'DEMO', financialYear: 2024 }),
   })
   assert.equal(response.status, 200)
-  assert.match(response.headers.get('content-disposition'), /DEMO-FY2024-equity-research\.pdf/)
+  assert.match(response.headers.get('content-disposition'), /SAMPLE-FY2024-equity-research\.pdf/)
   const body = Buffer.from(await response.arrayBuffer()).toString('latin1')
   assert.equal((body.match(/\/Type\s*\/Page\b/g) || []).length, 1)
   assert.match(body, /\/MediaBox\s*\[0 0 595\.28 841\.89\]/)
