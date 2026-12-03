@@ -24,6 +24,8 @@ import {
 import {
   companies,
   findCompanies,
+  mergeCompanyCatalog,
+  resolveCompany,
   researchService,
   stages,
 } from './researchService'
@@ -38,6 +40,38 @@ export function WorkspaceLayout() {
       </div>
     </div>
   )
+}
+
+function useCompanyCatalog(enabled = true) {
+  const [filings, setFilings] = useState([])
+  const [status, setStatus] = useState('loading')
+
+  useEffect(() => {
+    if (!enabled) return
+    const request = new AbortController()
+
+    getResearchCompanies(request.signal)
+      .then((items) => {
+        if (request.signal.aborted) return
+        setFilings(items)
+        setStatus('ready')
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setStatus('unavailable')
+      })
+
+    return () => request.abort()
+  }, [enabled])
+
+  return { catalog: mergeCompanyCatalog(filings), status }
+}
+
+function CatalogStatus({ status }) {
+  if (status === 'loading') return <p role="status">Loading the filing-backed company list…</p>
+  if (status === 'unavailable') {
+    return <p role="status">The filing-backed company list is unavailable. Local previews are available.</p>
+  }
+  return null
 }
 
 function CompanySearch({ value, onChange, onSelect, selection, catalog }) {
@@ -199,6 +233,7 @@ function BackendReport({ symbol, financialYear }) {
 export function Dashboard({ view = 'overview' }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
+  const { catalog, status } = useCompanyCatalog(view === 'overview')
   const navigate = useNavigate()
   const reports = researchService.listReports()
   const savedIds = new Set(researchService.listSaved())
@@ -228,11 +263,7 @@ export function Dashboard({ view = 'overview' }) {
     )
   }
 
-  const term = query.trim().toLowerCase()
-  const matches = term ? findCompanies(term) : []
-  const company = selected ?? (matches.length === 1 ? matches[0] : matches.find(
-    (match) => [match.name, match.ticker, match.bse].some((value) => value.toLowerCase() === term),
-  ))
+  const company = selected ?? resolveCompany(query, catalog)
   const stats = [
     ['Total Research Reports', reports.length, FileText],
     ['Companies Analyzed', new Set(reports.map((report) => report.company.ticker)).size, Building2],
@@ -252,12 +283,13 @@ export function Dashboard({ view = 'overview' }) {
       >
         <div>
           <h2>Find a company</h2>
-          <p>Choose an NSE or BSE company to start a research preview.</p>
+          <p>Search the company catalog to start your research.</p>
         </div>
         <div className="dashboard-search-row">
           <CompanySearch
             value={query}
             selection={selected}
+            catalog={catalog}
             onChange={(value) => {
               setQuery(value)
               setSelected(null)
@@ -271,10 +303,11 @@ export function Dashboard({ view = 'overview' }) {
             Start Research <ArrowRight size={17} />
           </button>
         </div>
+        <CatalogStatus status={status} />
       </form>
 
       <p className="dashboard-demo-note">
-        Sample previews are stored in this browser. Live research and verification are unavailable.
+        Sample previews are stored in this browser. Filing-backed PDFs are available in Company Research.
       </p>
       <dl className="grid-three dashboard-stats" aria-label="Workspace totals">
         {stats.map(([label, value, Icon]) => (
@@ -314,8 +347,7 @@ export function Research() {
   const [params] = useSearchParams()
   const [query, setQuery] = useState('')
   const [ticker, setTicker] = useState(() => params.get('company') || '')
-  const [filings, setFilings] = useState([])
-  const [catalogError, setCatalogError] = useState(false)
+  const { catalog, status } = useCompanyCatalog()
   const [year, setYear] = useState('FY 2024–25')
   const [basis, setBasis] = useState('Consolidated')
   const [competitors, setCompetitors] = useState([])
@@ -324,24 +356,13 @@ export function Research() {
   const [report, setReport] = useState(null)
   const [error, setError] = useState('')
   const progressHeading = useRef(null)
-  const catalog = [...filings, ...companies.filter(company =>
-    !filings.some(filing => filing.ticker === company.ticker)
-  )]
-  const selectedFiling = filings.find(company => company.ticker === ticker)
-  const hasFiling = Boolean(selectedFiling?.years.length)
+  const selectedCompany = catalog.find((company) => company.ticker === ticker)
+  const hasFiling = Boolean(selectedCompany?.years?.length)
   const canPreview = companies.some(company => company.ticker === ticker)
   const yearOptions = hasFiling
-    ? [...selectedFiling.years].reverse().map(end => `FY ${end - 1}–${String(end).slice(-2)}`)
+    ? [...selectedCompany.years].reverse().map(end => `FY ${end - 1}–${String(end).slice(-2)}`)
     : ['FY 2024–25', 'FY 2023–24', 'FY 2022–23']
   const selectedYear = yearOptions.includes(year) ? year : yearOptions[0]
-
-  useEffect(() => {
-    const request = new AbortController()
-    getResearchCompanies(request.signal)
-      .then(items => { if (!request.signal.aborted) setFilings(items) })
-      .catch(() => { if (!request.signal.aborted) setCatalogError(true) })
-    return () => request.abort()
-  }, [])
 
   useEffect(() => {
     if (!run) return
@@ -374,7 +395,7 @@ export function Research() {
     <>
       <div className="eyebrow">Research workspace</div>
       <h1>{run ? 'Research workflow preview' : 'Company Research'}</h1>
-      {catalogError && <p role="status">The filing catalog could not be loaded. Local previews are available.</p>}
+      <CatalogStatus status={status} />
       {(run || ticker === 'DEMO' || (ticker && !hasFiling && canPreview)) && (
         <DemoNotice>Sample financial figures are illustrative.</DemoNotice>
       )}
@@ -446,12 +467,23 @@ export function Research() {
               onChange={(event) => setTicker(event.target.value)}
             >
               <option value="">Choose a company</option>
-              <option value="DEMO">Sample Manufacturing</option>
-              {catalog.map((company) => (
-                <option key={company.ticker} value={company.ticker}>
-                  {company.name} ({company.ticker === 'NSE-INDIA' ? company.listingStatus : company.ticker})
-                </option>
-              ))}
+              {catalog.some((company) => company.years?.length) && (
+                <optgroup label="Filing-backed reports">
+                  {catalog.filter((company) => company.years?.length).map((company) => (
+                    <option key={company.ticker} value={company.ticker}>
+                      {company.name} ({company.ticker === 'NSE-INDIA' ? company.listingStatus : company.ticker})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Sample reports and previews">
+                <option value="DEMO">Sample Manufacturing</option>
+                {catalog.filter((company) => !company.years?.length).map((company) => (
+                  <option key={company.ticker} value={company.ticker}>
+                    {company.name} ({company.ticker})
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </label>
           <div className="grid-two">

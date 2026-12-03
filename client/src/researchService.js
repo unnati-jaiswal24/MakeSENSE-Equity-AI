@@ -64,13 +64,29 @@ export const stages = [
   'Report Generation',
 ]
 
+function searchableCompanyFields(company) {
+  return [company.name, company.ticker, company.bse].filter(Boolean)
+}
+
 export function findCompanies(query, catalog = companies) {
   const term = query.trim().toLowerCase()
   return catalog.filter((company) =>
-    [company.name, company.ticker, company.bse].some((value) =>
-      value?.toLowerCase().includes(term),
-    ),
+    searchableCompanyFields(company).some((value) => value.toLowerCase().includes(term)),
   )
+}
+
+export function resolveCompany(query, catalog) {
+  const term = query.trim().toLowerCase()
+  if (!term) return null
+  const matches = findCompanies(term, catalog)
+  return matches.length === 1 ? matches[0] : matches.find((company) =>
+    searchableCompanyFields(company).some((value) => value.toLowerCase() === term),
+  )
+}
+
+export function mergeCompanyCatalog(filings) {
+  const filingTickers = new Set(filings.map(({ ticker }) => ticker))
+  return [...filings, ...companies.filter(({ ticker }) => !filingTickers.has(ticker))]
 }
 
 const reportsKey = 'makesense-demo-reports'
