@@ -4,6 +4,19 @@ const documentCheckAgent = require('../agents/documentCheckAgent')
 const pdfGenerator = require('../services/pdfGenerator')
 
 const router = express.Router()
+const catalog = require('../../fixtures/filingFinancialData.json')
+
+router.get('/companies', (_req, res) => {
+  res.json(Object.entries(catalog).map(([ticker, company]) => ({
+    ticker,
+    name: company.company,
+    bse: company.identity.bseCode,
+    listingStatus: company.identity.status,
+    years: company.periods.filter(({ facts }) =>
+      Number.isFinite(facts.revenue.value) && Number.isFinite(facts.profit.value)
+    ).map(({ year }) => year),
+  })))
+})
 
 router.post('/', async (req, res) => {
   try {

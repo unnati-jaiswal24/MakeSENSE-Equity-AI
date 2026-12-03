@@ -2,15 +2,20 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from pathlib import Path
 from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+if __package__:
+    from .filing_data import evidence_for, load_company
+else:
+    from filing_data import evidence_for, load_company
+
 FIXTURE_PATH = Path(__file__).resolve().parents[1] / "fixtures" / "companyFinancialData.json"
 EVIDENCE_PATH = FIXTURE_PATH.with_name("evidence.json")
-import os
 
 
 class ResearchState(TypedDict, total=False):
@@ -25,8 +30,6 @@ class ResearchState(TypedDict, total=False):
     report: dict[str, Any]
     status: str
     error: str
-    draft: dict[str, Any]
-    review: dict[str, Any]
     findings: list[str]
     execution_log: list[dict[str, str]]
     evidence: list[dict[str, Any]]
@@ -63,36 +66,69 @@ def classify_intent(state: ResearchState) -> ResearchState:
     text = state.get("query", "").lower()
     unsupported_terms = ("buy", "sell", "guarantee", "price target", "forecast", "compare")
     if any(term in text for term in unsupported_terms):
-        return {"intent": "unsupported", "status": "error", "error": "Only the sample company supports checked PDF reports.", "execution_log": _record(state, "classify_intent", "unsupported")}
+        return {"intent": "unsupported", "status": "error", "error": "Specify a supported company symbol for a financial report.", "execution_log": _record(state, "classify_intent", "unsupported")}
     if state.get("symbol"):
         intent = "company_research"
     else:
         intent = "unsupported"
-        return {"intent": intent, "status": "error", "error": "Only the sample company supports checked PDF reports.", "execution_log": _record(state, "classify_intent", intent)}
+        return {"intent": intent, "status": "error", "error": "Specify a supported company symbol for a financial report.", "execution_log": _record(state, "classify_intent", intent)}
     return {"intent": intent, "execution_log": _record(state, "classify_intent", intent)}
 
 
 def retrieve_company(state: ResearchState) -> ResearchState:
     try:
-        fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {"status": "error", "error": "The local sample fixture is unavailable or invalid.", "execution_log": _record(state, "retrieve_company", "fixture_error")}
-    if state.get("symbol") != fixture.get("symbol"):
+        symbol = state.get("symbol", "")
+        fixture = (json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+                   if symbol == "DEMO" else load_company(symbol))
+    except (OSError, ValueError, KeyError):
+        return {"status": "error", "error": "The financial fixture is unavailable or invalid.", "execution_log": _record(state, "retrieve_company", "fixture_error")}
+    if not fixture or state.get("symbol") != fixture.get("symbol"):
         return {"status": "error", "error": "Company unavailable in fixture data.", "execution_log": _record(state, "retrieve_company", "not_found")}
     periods = fixture.get("periods", [])
     selected_year = state.get("financial_year")
     if selected_year is None and periods:
         selected_year = periods[-1]["year"]
     index = next((i for i, period in enumerate(periods) if period["year"] == selected_year), -1)
-    if index < 1:
+    if index < (0 if fixture.get("synthetic") is False else 1):
         return {"status": "error", "error": "Financial year unavailable in fixture data.", "execution_log": _record(state, "retrieve_company", "year_not_found")}
-    data = {**fixture, "periods": periods[max(0, index - 2):index + 1]}
+    selected = periods[max(0, index - 2):index + 1]
+    if fixture.get("synthetic") is False and not all(
+        type(selected[-1].get(key)) in (int, float) for key in ("revenue", "profit")
+    ):
+        return {"status": "error", "error": "Verified income and profit are unavailable for the selected period."}
+    data = {**fixture, "periods": selected}
     return {"company_data": data, "execution_log": _record(state, "retrieve_company", "fixture_match")}
+
+
+def filing_metrics(periods):
+    current = periods[-1]
+    previous = periods[-2] if len(periods) > 1 else {}
+    first = periods[0]
+
+    def growth(a, b, key):
+        left, right = a.get(key), b.get(key)
+        return _percentage_change(left, right) if left not in (None, 0) and right is not None else None
+
+    comparable = not current.get("comparisonBreak") and previous.get("year") == current["year"] - 1
+    two_year = current["year"] - first["year"] == 2 and not any(p.get("comparisonBreak") for p in periods[1:])
+    debt, equity = current.get("borrowings"), current.get("equity")
+    return {
+        "revenueGrowth": growth(previous, current, "revenue") if comparable else None,
+        "profitGrowth": growth(previous, current, "profit") if comparable else None,
+        "profitMargin": current["profit"] * 100 / current["revenue"] if current["revenue"] else None,
+        "debtToEquity": debt / equity if debt is not None and equity else None,
+        "revenueTwoYear": growth(first, current, "revenue") if two_year else None,
+        "profitTwoYear": growth(first, current, "profit") if two_year else None,
+    }
 
 
 def calculate_metrics(state: ResearchState) -> ResearchState:
     data = state.get("company_data", {})
     periods = data.get("periods", [])
+    if data.get("synthetic") is False and periods:
+        metrics = filing_metrics(periods)
+        report = {**data, "years": [period["year"] for period in periods], "metrics": metrics}
+        return {"report": report, "execution_log": _record(state, "calculate_metrics", "completed")}
     if len(periods) not in (2, 3):
         return {"status": "error", "error": "Two financial periods are required for this calculation.", "execution_log": _record(state, "calculate_metrics", "missing_periods")}
     previous, current = periods[-2:]
@@ -124,6 +160,17 @@ def verify_report(state: ResearchState) -> ResearchState:
     periods = report.get("periods", [])
     metrics = report.get("metrics", {})
     findings: list[str] = []
+    if report.get("synthetic") is False:
+        if (
+            report.get("reportingBasis") != "consolidated"
+            or periods != state.get("company_data", {}).get("periods")
+            or not periods
+            or metrics != filing_metrics(periods)
+        ):
+            return {"status": "error", "findings": ["Filing facts or calculations do not match."],
+                    "error": "Verification blocked the report.",
+                    "execution_log": _record(state, "verify_report", "blocked")}
+        return {"status": "success", "findings": [], "execution_log": _record(state, "verify_report", "passed")}
     if len(periods) not in (2, 3) or not all(isinstance(p.get(k), (int, float)) and math.isfinite(p[k]) for p in periods for k in ("revenue", "profit", "debt", "equity")):
         findings.append("Expected two or three complete numeric financial periods.")
     if report.get("source") != "Synthetic fixture: companyFinancialData.json":
@@ -150,8 +197,12 @@ def verify_report(state: ResearchState) -> ResearchState:
     return {"status": "success", "findings": [], "execution_log": _record(state, "verify_report", "passed")}
 
 def load_report_evidence(state: ResearchState) -> ResearchState:
-    pack = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
     report = state["report"]
+    if report.get("synthetic") is False:
+        evidence = evidence_for(report)
+        return {"evidence": evidence,
+                "execution_log": _record(state, "load_report_evidence", f"loaded_{len(evidence)}_items")}
+    pack = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
 
     if pack["company_symbol"] != report["symbol"]:
         return {"evidence": []}
@@ -184,7 +235,11 @@ def draft_report(state: ResearchState) -> ResearchState:
 
     report = state["report"]
     evidence = state.get("evidence", [])
-    required_years = {period["year"] for period in report["periods"][-2:]}
+    required_years = {report["periods"][-1]["year"]}
+    if report.get("synthetic") is not False or any(
+        report["metrics"].get(metric) is not None for metric in ("revenueGrowth", "profitGrowth")
+    ):
+        required_years.update(period["year"] for period in report["periods"][-2:])
     available_years = {item.get("financial_year") for item in evidence}
 
     if not required_years.issubset(available_years):
@@ -202,7 +257,12 @@ def draft_report(state: ResearchState) -> ResearchState:
         }
 
     try:
-        draft = write_draft(evidence, report["metrics"], revision=revision)
+        metrics = {
+            **report["metrics"],
+            "incomeDefinition": report.get("incomeLabel", "Revenue"),
+            "profitDefinition": report.get("profitLabel", "Net profit"),
+        }
+        draft = write_draft(evidence, metrics, revision=revision)
     except (APIError, ValueError):
         return {
             "status": "error",
@@ -318,7 +378,6 @@ def build_graph():
     )
     graph.add_node("terminal", lambda _state: {})
     graph.add_edge("load_report_evidence", "draft_report")
-    graph.add_edge("draft_report", END)
     return graph.compile()
 
 

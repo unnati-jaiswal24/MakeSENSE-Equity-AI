@@ -100,3 +100,28 @@ test('explicit Light and Dark themes return separate single-page downloads', asy
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1)
   }
 })
+
+test('company catalog exposes audited periods and a distinct NSE company', async () => {
+  const response = await fetch(`${baseUrl}/api/research/companies`)
+  assert.equal(response.status, 200)
+  const catalog = await response.json()
+  assert.equal(catalog.length, 10)
+  assert.deepEqual(catalog.find(company => company.bse === '500180').years, [2024, 2025, 2026])
+  assert.equal(catalog.find(company => company.ticker === 'NSE-INDIA').bse, undefined)
+})
+
+test('filing-backed reports produce A4 PDFs with links in both themes', async () => {
+  for (const [symbol, theme] of [['HDFCBANK', 'light'], ['RELIANCE', 'dark']]) {
+    const response = await fetch(`${baseUrl}/api/research`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol, theme, financialYear: 2026 }),
+    })
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('content-disposition'), new RegExp(`${symbol}-FY2026.*${theme}`))
+    const pdf = Buffer.from(await response.arrayBuffer()).toString('latin1')
+    assert.equal((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1)
+    assert.match(pdf, /\/MediaBox\s*\[0 0 595\.28 841\.89\]/)
+    assert.match(pdf, /\/Subtype\s*\/Link/)
+  }
+})

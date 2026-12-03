@@ -9,7 +9,7 @@ def test_known_demo_symbol_runs_bounded_workflow():
     result = workflow.run_research("demo")
     assert result["status"] == "success"
     assert [step["node"] for step in result["execution_log"]] == [
-        "validate_input", "classify_intent", "retrieve_company", "calculate_metrics", "verify_report"
+        "validate_input", "classify_intent", "retrieve_company", "calculate_metrics", "verify_report", "load_report_evidence"
     ]
     assert result["report"]["metrics"] == {
         "revenueGrowth": 20.0,
@@ -99,7 +99,7 @@ def test_verification_catches_conflicting_source_label():
     report["source"] = "External source"
     checked = workflow.verify_report({"report": report, "execution_log": []})
     assert checked["status"] == "error"
-    assert any("synthetic demo fixture" in item for item in checked["findings"])
+    assert any("synthetic sample fixture" in item for item in checked["findings"])
     assert fixture["source"] == "Synthetic fixture: companyFinancialData.json"
 
 
@@ -124,7 +124,56 @@ def test_repeated_queries_produce_consistent_reports():
     assert first == second
 
 
-def test_graph_has_no_cycles_and_finishes_within_recursion_limit():
+def test_graph_finishes_within_recursion_limit():
     graph = workflow.build_graph()
     assert graph.invoke({"symbol": "UNKNOWN"}, config={"recursion_limit": 20})["status"] == "error"
     assert END in graph.get_graph().nodes
+
+
+def test_filing_selection_matches_evidence_and_computes_two_growth_periods():
+    result = workflow.run_research("reliance", financial_year=2026)
+    assert result["status"] == "success"
+    report = result["report"]
+    assert report["years"] == [2024, 2025, 2026]
+    assert report["metrics"]["revenueGrowth"] == (1075675 - 980136) * 100 / 980136
+    assert report["metrics"]["revenueTwoYear"] == (1075675 - 914472) * 100 / 914472
+    assert all(item["company_id"] == "RELIANCE" and item["reporting_basis"] == "consolidated"
+               for item in result["evidence"])
+    earlier = workflow.run_research("HDFCBANK", financial_year=2024)
+    assert earlier["status"] == "success"
+    assert earlier["report"]["years"] == [2024]
+    assert {item["financial_year"] for item in earlier["evidence"]} == {2024}
+
+
+def test_non_comparable_period_and_missing_asset_quality_stay_unavailable():
+    result = workflow.run_research("HDFCBANK", financial_year=2026)
+    assert result["status"] == "success"
+    assert result["report"]["periods"][-1]["assetQuality"] is None
+    assert result["report"]["metrics"]["profitTwoYear"] is None
+    assert result["report"]["metrics"]["profitGrowth"] is not None
+
+
+def test_filing_review_approves_only_revised_takeaway(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("MAKESENSE_AI_DRAFT", "1")
+    calls = []
+
+    def write(evidence, metrics, revision=None):
+        calls.append(revision)
+        assert all(item["company_id"] == "RELIANCE" for item in evidence)
+        return {"takeaway": "Revenue increased." if revision else "Revenue fell.",
+                "evidence_ids": [evidence[-1]["id"]]}
+
+    def review(draft, evidence, metrics):
+        if draft["takeaway"] == "Revenue fell.":
+            return {"verdict": "revise", "issues": ["Revenue increased."]}
+        return {"verdict": "pass", "issues": []}
+
+    monkeypatch.setitem(sys.modules, "llm_writer", SimpleNamespace(write_draft=write))
+    monkeypatch.setitem(sys.modules, "llm_reviewer", SimpleNamespace(review_draft=review))
+    result = workflow.run_research("RELIANCE", financial_year=2026)
+    assert result["status"] == "success"
+    assert result["report"]["aiNarrative"]["takeaway"] == "Revenue increased."
+    assert len(calls) == 2 and calls[1]["issues"] == ["Revenue increased."]

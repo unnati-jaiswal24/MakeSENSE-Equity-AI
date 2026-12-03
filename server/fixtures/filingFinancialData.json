@@ -1,0 +1,2063 @@
+{
+  "RELIANCE": {
+    "company": "Reliance Industries Limited",
+    "industry": "Diversified",
+    "sector": "non-financial",
+    "overview": "The group operates energy, retail and digital businesses. It earns revenue from products and services including fuels, consumer goods and connectivity.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "RELIANCE",
+      "bseCode": "500325",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=RELIANCE"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Operating revenue",
+    "profitLabel": "Profit for the year",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 914472,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/sites/default/files/2024-08/RIL-Integrated-Annual-Report-2023-24.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 111",
+            "label": "Revenue from Operations",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 914472.0,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 79020,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/sites/default/files/2024-08/RIL-Integrated-Annual-Report-2023-24.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 111",
+            "label": "Profit for the year",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 79020.0,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 925788,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/sites/default/files/2024-08/RIL-Integrated-Annual-Report-2023-24.pdf",
+            "locator": "Consolidated balance sheet, printed p. 110",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 925788.0,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 324622,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/sites/default/files/2024-08/RIL-Integrated-Annual-Report-2023-24.pdf",
+            "locator": "Consolidated balance sheet, printed p. 110",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              222712,
+              101910
+            ],
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 324622.0,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 21520,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/sites/default/files/2024-08/RIL-Integrated-Annual-Report-2023-24.pdf",
+            "locator": "Consolidated balance sheet, printed p. 110",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              17415,
+              4105
+            ],
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 21520.0,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 980136,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 101",
+            "label": "Revenue from Operations",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 980136.0,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 81309,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 101",
+            "label": "Profit for the year",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 81309.0,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 1009626,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 100",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 1009626.0,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 347530,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 100",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              236899,
+              110631
+            ],
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 347530.0,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 22045,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 100",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              17142,
+              4903
+            ],
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 22045.0,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 1075675,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 101",
+            "label": "Revenue from Operations",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 1075675.0,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 95754,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 101",
+            "label": "Profit for the year",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 95754.0,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 1085866,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 100",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 1085866.0,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 374421,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 100",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              270751,
+              103670
+            ],
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 374421.0,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 23579,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 100",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              16198,
+              7381
+            ],
+            "companyId": "RELIANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 23579.0,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      }
+    ]
+  },
+  "HDFCBANK": {
+    "company": "HDFC Bank Limited",
+    "industry": "Banking",
+    "sector": "bank",
+    "overview": "The bank serves household and business customers. It earns income from lending, investments and banking services.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "HDFCBANK",
+      "bseCode": "500180",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=HDFCBANK"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Total income",
+    "profitLabel": "Group net profit",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 407994.77,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2023-24/integrated-annual-report-2023-24.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Total income",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 407994.77,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 64062.04,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2023-24/integrated-annual-report-2023-24.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Consolidated net profit for the year attributable to the group",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 64062.04,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 2376887.28,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2023-24/integrated-annual-report-2023-24.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Deposits",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 2376887.28,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated"
+          }
+        },
+        "comparabilityNote": "FY2024 includes HDFC Ltd from the merger date. FY2025 includes the full year."
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 470915.93,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/about-us/stakeholders-information/disclosures/other-stock-exchange-disclosure/2026/apr/18/financial-results.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 16",
+            "label": "Total income",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 470915.93,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 70792.25,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/about-us/stakeholders-information/disclosures/other-stock-exchange-disclosure/2026/apr/18/financial-results.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 16",
+            "label": "Net profit for the period (after minority interest)",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 70792.25,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 2710898.23,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/about-us/stakeholders-information/disclosures/other-stock-exchange-disclosure/2026/apr/18/financial-results.pdf",
+            "locator": "Consolidated statement of assets and liabilities",
+            "label": "Deposits",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 2710898.23,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated"
+          }
+        },
+        "comparisonBreak": true,
+        "comparabilityNote": "The July 2023 HDFC Ltd merger affects the FY2024 to FY2025 comparison."
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 495462.81,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/about-us/stakeholders-information/disclosures/other-stock-exchange-disclosure/2026/apr/18/financial-results.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 16",
+            "label": "Total income",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 495462.81,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 76025.97,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/about-us/stakeholders-information/disclosures/other-stock-exchange-disclosure/2026/apr/18/financial-results.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 16",
+            "label": "Net profit for the period (after minority interest)",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 76025.97,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 3099638.29,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/about-us/stakeholders-information/disclosures/other-stock-exchange-disclosure/2026/apr/18/financial-results.pdf",
+            "locator": "Consolidated statement of assets and liabilities",
+            "label": "Deposits",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 3099638.29,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "HDFCBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      }
+    ]
+  },
+  "BHARTIARTL": {
+    "company": "Bharti Airtel Limited",
+    "industry": "Telecommunications",
+    "sector": "non-financial",
+    "overview": "Airtel supplies mobile, broadband and enterprise connectivity. Customers pay for subscriptions and network services.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "BHARTIARTL",
+      "bseCode": "532454",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=BHARTIARTL"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Operating revenue",
+    "profitLabel": "Profit for the year",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 1499824,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://assets.airtel.in/static-assets/cms/investor/docs/annual_results_2023_24/Integrated_Report_and_Financial_Statements_Single_view.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Revenue from operations",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 149982.4,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 85580,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://assets.airtel.in/static-assets/cms/investor/docs/annual_results_2023_24/Integrated_Report_and_Financial_Statements_Single_view.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit for the year",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 8558.0,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 1055639,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://assets.airtel.in/static-assets/cms/investor/docs/annual_results_2023_24/Integrated_Report_and_Financial_Statements_Single_view.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 105563.9,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 1519165,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://assets.airtel.in/static-assets/cms/investor/docs/annual_results_2023_24/Integrated_Report_and_Financial_Statements_Single_view.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              1309626,
+              209539
+            ],
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 151916.5,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 636758,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://assets.airtel.in/static-assets/cms/investor/docs/annual_results_2023_24/Integrated_Report_and_Financial_Statements_Single_view.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              539271,
+              97487
+            ],
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 63675.8,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 1729852,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Revenue from operations",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 172985.2,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 374813,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit for the year",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 37481.3,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 1534677,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 153467.7,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 1483123,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              1048638,
+              434485
+            ],
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 148312.3,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 653298,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              556701,
+              96597
+            ],
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 65329.8,
+            "normalizedUnit": "INR crore"
+          }
+        },
+        "comparabilityNote": "FY2025 revenue is the comparative presented in the FY2026 statements. FY2024 uses its original report and the comparison across this boundary is withheld.",
+        "comparisonBreak": true
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 2109728,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Revenue from operations",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 210972.8,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 338228,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit for the year",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 33822.8,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 1959634,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 195963.4,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 1216714,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              1000849,
+              215865
+            ],
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 121671.4,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 737403,
+            "originalUnit": "million",
+            "currency": "INR",
+            "sourceUrl": "https://www.airtel.in/airtel-annual-report-2025-26/files/pdfs/Consolidated-Financial-Statements.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              644996,
+              92407
+            ],
+            "companyId": "BHARTIARTL",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 73740.3,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      }
+    ]
+  },
+  "ICICIBANK": {
+    "company": "ICICI Bank Limited",
+    "industry": "Banking",
+    "sector": "bank",
+    "overview": "ICICI Bank provides loans, deposits and other financial services to individuals and businesses.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "ICICIBANK",
+      "bseCode": "532174",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=ICICIBANK"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Total income",
+    "profitLabel": "Group net profit",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 2360377272,
+            "originalUnit": "thousand",
+            "currency": "INR",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1103838/000095010325010171/dp232737_ex99.pdf",
+            "locator": "Consolidated profit and loss account, PDF page 266",
+            "label": "Total income",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 236037.7272,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 442563735,
+            "originalUnit": "thousand",
+            "currency": "INR",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1103838/000095010325010171/dp232737_ex99.pdf",
+            "locator": "Consolidated profit and loss account, PDF page 266",
+            "label": "Consolidated profit for the year attributable to the Group",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 44256.3735,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 14435799524,
+            "originalUnit": "thousand",
+            "currency": "INR",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1103838/000095010325010171/dp232737_ex99.pdf",
+            "locator": "Consolidated balance sheet, FY2024 comparative",
+            "label": "Deposits",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 1443579.9524,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 294586.94,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://storage.googleapis.com/earnings_qtr_bucket/ICICIBANK.NS_2026_Q4_87c6d70a_FR.pdf",
+            "locator": "Audited consolidated financial results, PDF page 13",
+            "label": "Total income",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 294586.94,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 51029.2,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://storage.googleapis.com/earnings_qtr_bucket/ICICIBANK.NS_2026_Q4_87c6d70a_FR.pdf",
+            "locator": "Audited consolidated financial results, PDF page 13",
+            "label": "Net profit for the period attributable to the Group",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 51029.2,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 1641637.4,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://storage.googleapis.com/earnings_qtr_bucket/ICICIBANK.NS_2026_Q4_87c6d70a_FR.pdf",
+            "locator": "Consolidated statement of assets and liabilities",
+            "label": "Deposits",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 1641637.4,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 312118.36,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://storage.googleapis.com/earnings_qtr_bucket/ICICIBANK.NS_2026_Q4_87c6d70a_FR.pdf",
+            "locator": "Audited consolidated financial results, PDF page 13",
+            "label": "Total income",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 312118.36,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 54207.7,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://storage.googleapis.com/earnings_qtr_bucket/ICICIBANK.NS_2026_Q4_87c6d70a_FR.pdf",
+            "locator": "Audited consolidated financial results, PDF page 13",
+            "label": "Net profit for the period attributable to the Group",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 54207.7,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 1830020.12,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://storage.googleapis.com/earnings_qtr_bucket/ICICIBANK.NS_2026_Q4_87c6d70a_FR.pdf",
+            "locator": "Consolidated statement of assets and liabilities",
+            "label": "Deposits",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 1830020.12,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "ICICIBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      }
+    ]
+  },
+  "SBIN": {
+    "company": "State Bank of India",
+    "industry": "Banking",
+    "sector": "bank",
+    "overview": "State Bank of India provides retail and corporate banking services. Its income includes interest, fees and income from subsidiaries.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "SBIN",
+      "bseCode": "500112",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=SBIN"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Total income",
+    "profitLabel": "Group net profit",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 5945749045,
+            "originalUnit": "thousand",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.co.in/corporate/SBIAR2324/pdf/consolidated.pdf",
+            "locator": "Consolidated profit and loss account, PDF page 10",
+            "label": "Total income",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 594574.9045,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 670846661,
+            "originalUnit": "thousand",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.co.in/corporate/SBIAR2324/pdf/consolidated.pdf",
+            "locator": "Consolidated profit and loss account, PDF page 10",
+            "label": "Net profit attributable to group",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 67084.6661,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 49665374872,
+            "originalUnit": "thousand",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.co.in/corporate/SBIAR2324/pdf/consolidated.pdf",
+            "locator": "Consolidated balance sheet, PDF page 1",
+            "label": "Deposits",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 4966537.4872,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 663343.32,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.bank.in/documents/17826/24401/08052026_SBIresultmar26.pdf/0ed50cb7-e059-7086-c1c4-37f7dd5f133d?t=1778233749961",
+            "locator": "Audited consolidated annual results, PDF page 1 items 3 and 17",
+            "label": "Total income",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 663343.32,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 77561.34,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.bank.in/documents/17826/24401/08052026_SBIresultmar26.pdf/0ed50cb7-e059-7086-c1c4-37f7dd5f133d?t=1778233749961",
+            "locator": "Audited consolidated annual results, PDF page 1 items 3 and 17",
+            "label": "Net profit after minority interest",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 77561.34,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 5534314.32,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/SBIN_07082026145843_FR.pdf",
+            "locator": "Summarised statement of assets and liabilities, audited consolidated March column",
+            "label": "Deposits",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 5534314.32,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 709616.96,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.bank.in/documents/17826/24401/08052026_SBIresultmar26.pdf/0ed50cb7-e059-7086-c1c4-37f7dd5f133d?t=1778233749961",
+            "locator": "Audited consolidated annual results, PDF page 1 items 3 and 17",
+            "label": "Total income",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 709616.96,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 83298.78,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.bank.in/documents/17826/24401/08052026_SBIresultmar26.pdf/0ed50cb7-e059-7086-c1c4-37f7dd5f133d?t=1778233749961",
+            "locator": "Audited consolidated annual results, PDF page 1 items 3 and 17",
+            "label": "Net profit after minority interest",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 83298.78,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 6043097.12,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://sbi.bank.in/documents/17826/24401/08052026_SBIresultmar26.pdf/0ed50cb7-e059-7086-c1c4-37f7dd5f133d?t=1778233749961",
+            "locator": "Summarised statement of assets and liabilities, audited consolidated March column",
+            "label": "Deposits",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 6043097.12,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "SBIN",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      }
+    ]
+  },
+  "TCS": {
+    "company": "Tata Consultancy Services Limited",
+    "industry": "IT services",
+    "sector": "non-financial",
+    "overview": "TCS provides software, consulting and technology services. Clients pay for projects and ongoing services.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "TCS",
+      "bseCode": "532540",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=TCS"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Operating revenue",
+    "profitLabel": "Profit for the year",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 240893,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Revenue from operations",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 240893.0,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 46099,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit for the year",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 46099.0,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 91319,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 91319.0,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": null,
+            "missingReason": "Audited consolidated line item was not verified.",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated"
+          },
+          "leaseLiabilities": {
+            "value": 8021,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Lease liabilities (current and non-current)",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 8021.0,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 255324,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Revenue from operations",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 255324.0,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 48797,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit for the year",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 48797.0,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 95771,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 95771.0,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": null,
+            "missingReason": "Audited consolidated line item was not verified.",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated"
+          },
+          "leaseLiabilities": {
+            "value": 9392,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/q4/IND%20AS/Consolidated.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Lease liabilities (current and non-current)",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 9392.0,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 267021,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/ar/annual-report-2025-2026.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Revenue from operations",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 267021.0,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 49454,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/ar/annual-report-2025-2026.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit for the year",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 49454.0,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 108478,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/ar/annual-report-2025-2026.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 108478.0,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": null,
+            "missingReason": "Audited consolidated line item was not verified.",
+            "companyId": "TCS",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated"
+          },
+          "leaseLiabilities": {
+            "value": 11283,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/ar/annual-report-2025-2026.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              9453,
+              1830
+            ],
+            "companyId": "TCS",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 11283.0,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      }
+    ]
+  },
+  "BAJFINANCE": {
+    "company": "Bajaj Finance Limited",
+    "industry": "Non-bank lending",
+    "sector": "nbfc",
+    "overview": "Bajaj Finance lends to consumers and businesses and provides related financial services.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "BAJFINANCE",
+      "bseCode": "500034",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=BAJFINANCE"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Total income",
+    "profitLabel": "Net profit",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 54982.51,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042025174946_BoardMeetingOutcomeApril2025.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Total income",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 54982.51,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 14451.17,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042025174946_BoardMeetingOutcomeApril2025.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit after tax",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 14451.17,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": 0.85,
+            "originalUnit": "percent",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042025174946_BoardMeetingOutcomeApril2025.pdf",
+            "locator": "Consolidated financial results, key ratios (A)",
+            "label": "Gross NPA (stage 3 asset, gross) ratio",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 0.85,
+            "normalizedUnit": "percent"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 68846.98,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042026163927_BSENSEOUTCOME.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Total income",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 68846.98,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 16779.48,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042026163927_BSENSEOUTCOME.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit after tax",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 16779.48,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": 0.96,
+            "originalUnit": "percent",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042026163927_BSENSEOUTCOME.pdf",
+            "locator": "Consolidated financial results, key ratios (A)",
+            "label": "Gross NPA (stage 3 asset, gross) ratio",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 0.96,
+            "normalizedUnit": "percent"
+          }
+        },
+        "comparabilityNote": "FY2025 income was reclassified in the FY2026 filing. FY2024 uses the earlier presentation.",
+        "comparisonBreak": true
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 81989.5,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042026163927_BSENSEOUTCOME.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Total income",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 81989.5,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 19332.36,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042026163927_BSENSEOUTCOME.pdf",
+            "locator": "Consolidated statement of profit and loss",
+            "label": "Profit after tax",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 19332.36,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": 1.01,
+            "originalUnit": "percent",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/corporate/BAJFINANCE_29042026163927_BSENSEOUTCOME.pdf",
+            "locator": "Consolidated financial results, key ratios (A)",
+            "label": "Gross NPA (stage 3 asset, gross) ratio",
+            "companyId": "BAJFINANCE",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 1.01,
+            "normalizedUnit": "percent"
+          }
+        }
+      }
+    ]
+  },
+  "NSE-INDIA": {
+    "company": "National Stock Exchange of India Limited",
+    "industry": "Market infrastructure",
+    "sector": "non-financial",
+    "overview": "The exchange operates securities and derivatives markets and provides trading and related services.",
+    "identity": {
+      "status": "Listed on BSE",
+      "sourceUrl": "https://nsearchives.nseindia.com/web/mediaattachment/2026-11/Outcome_of_Board_Meeting_20261103183000.pdf"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Operating revenue",
+    "profitLabel": "Profit for the year",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 14780.01,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Annual_Report_FY24.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 257",
+            "label": "Revenue from operations",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 14780.01,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 8305.74,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Annual_Report_FY24.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 257",
+            "label": "Profit for the year",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 8305.74,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 23973.88,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Annual_Report_FY24.pdf",
+            "locator": "Consolidated balance sheet, preceding the profit and loss statement",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 23973.88,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": null,
+            "missingReason": "Audited consolidated line item was not verified.",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated"
+          },
+          "leaseLiabilities": {
+            "value": 124.63,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Annual_Report_FY24.pdf",
+            "locator": "Consolidated balance sheet, preceding the profit and loss statement",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              95.63,
+              29
+            ],
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 124.63,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 17140.68,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated financial results, PDF page 35 and following table",
+            "label": "Revenue from operations",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 17140.68,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 12187.69,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated financial results, PDF page 35 and following table",
+            "label": "Profit for the year",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 12187.69,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 30353.33,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated statement of assets and liabilities",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 30353.33,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": null,
+            "missingReason": "No separate borrowing line in the consolidated balance sheet.",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated"
+          },
+          "leaseLiabilities": {
+            "value": 506.21,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated statement of assets and liabilities",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              400.71,
+              105.5
+            ],
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 506.21,
+            "normalizedUnit": "INR crore"
+          }
+        },
+        "comparabilityNote": "Revenue is from continuing operations. Profit for the year includes discontinued operations as presented. FY2024 uses the earlier revenue presentation.",
+        "comparisonBreak": true
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 16601.31,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated financial results, PDF page 35 and following table",
+            "label": "Revenue from operations",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 16601.31,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 10302.06,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated financial results, PDF page 35 and following table",
+            "label": "Profit for the year",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 10302.06,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 32113.54,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated statement of assets and liabilities",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 32113.54,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": null,
+            "missingReason": "No separate borrowing line in the consolidated balance sheet.",
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated"
+          },
+          "leaseLiabilities": {
+            "value": 412.39,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://nsearchives.nseindia.com/web/pressrelease/2026-05/PR_cc_05052026_20260505191148.pdf",
+            "locator": "Audited consolidated statement of assets and liabilities",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              310.33,
+              102.06
+            ],
+            "companyId": "NSE-INDIA",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 412.39,
+            "normalizedUnit": "INR crore"
+          }
+        },
+        "comparabilityNote": "Revenue is from continuing operations. Profit for the year includes discontinued operations as presented."
+      }
+    ]
+  },
+  "LT": {
+    "company": "Larsen & Toubro Limited",
+    "industry": "Engineering and construction",
+    "sector": "non-financial",
+    "overview": "The group carries out engineering and construction projects and provides technology and other services.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "LT",
+      "bseCode": "500510",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=LT"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Operating revenue",
+    "profitLabel": "Profit for the year",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 221112.91,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2025AnnualRepL%26T-ANNUAL%20REPORT%202024-25%20-%20LOW%202.pdf",
+            "locator": "Consolidated statement of profit and loss, PDF page 592",
+            "label": "Revenue from operations",
+            "companyId": "LT",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 221112.91,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 15547.1,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2025AnnualRepL%26T-ANNUAL%20REPORT%202024-25%20-%20LOW%202.pdf",
+            "locator": "Consolidated statement of profit and loss, PDF page 592",
+            "label": "Profit for the year",
+            "companyId": "LT",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 15547.1,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 102549.66,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2025AnnualRepL%26T-ANNUAL%20REPORT%202024-25%20-%20LOW%202.pdf",
+            "locator": "Consolidated balance sheet, preceding the profit and loss statement",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "LT",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 102549.66,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 114039.77,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2025AnnualRepL%26T-ANNUAL%20REPORT%202024-25%20-%20LOW%202.pdf",
+            "locator": "Consolidated balance sheet, preceding the profit and loss statement",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              56506.97,
+              27834.27,
+              29698.53
+            ],
+            "companyId": "LT",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 114039.77,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 2282.45,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2025AnnualRepL%26T-ANNUAL%20REPORT%202024-25%20-%20LOW%202.pdf",
+            "locator": "Consolidated balance sheet, preceding the profit and loss statement",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              1734.78,
+              547.67
+            ],
+            "companyId": "LT",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 2282.45,
+            "normalizedUnit": "INR crore"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 255734.45,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 618",
+            "label": "Revenue from operations",
+            "companyId": "LT",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 255734.45,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 17673.33,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 618",
+            "label": "Profit for the year",
+            "companyId": "LT",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 17673.33,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 115403.68,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 617",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "LT",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 115403.68,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 129559.34,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 617",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              57503.34,
+              35861.3,
+              36194.7
+            ],
+            "companyId": "LT",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 129559.34,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 2849.58,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 617",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              2265.24,
+              584.34
+            ],
+            "companyId": "LT",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 2849.58,
+            "normalizedUnit": "INR crore"
+          }
+        },
+        "comparabilityNote": "Profit includes discontinued operations as reported."
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 285874.36,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 618",
+            "label": "Revenue from operations",
+            "companyId": "LT",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 285874.36,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 18953.88,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated statement of profit and loss, printed p. 618",
+            "label": "Profit for the year",
+            "companyId": "LT",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 18953.88,
+            "normalizedUnit": "INR crore"
+          },
+          "equity": {
+            "value": 128530.46,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 617",
+            "label": "Total equity including non-controlling interests",
+            "companyId": "LT",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 128530.46,
+            "normalizedUnit": "INR crore"
+          },
+          "borrowings": {
+            "value": 121683.02,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 617",
+            "label": "Borrowings (current and non-current)",
+            "originalComponents": [
+              63738.59,
+              34778.53,
+              23165.9
+            ],
+            "companyId": "LT",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 121683.02,
+            "normalizedUnit": "INR crore"
+          },
+          "leaseLiabilities": {
+            "value": 3813.57,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://investors.larsentoubro.com/upload/AnnualRep/FY2026AnnualRepLNTIARFY2026.pdf",
+            "locator": "Consolidated balance sheet, printed p. 617",
+            "label": "Lease liabilities (current and non-current)",
+            "originalComponents": [
+              2767.05,
+              1046.52
+            ],
+            "companyId": "LT",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 3813.57,
+            "normalizedUnit": "INR crore"
+          }
+        },
+        "comparabilityNote": "Profit includes discontinued operations as reported."
+      }
+    ]
+  },
+  "KOTAKBANK": {
+    "company": "Kotak Mahindra Bank Limited",
+    "industry": "Banking",
+    "sector": "bank",
+    "overview": "The group provides banking, insurance and other financial services to individuals and businesses.",
+    "identity": {
+      "status": "Listed",
+      "nseTicker": "KOTAKBANK",
+      "bseCode": "500247",
+      "sourceUrl": "https://www.nseindia.com/get-quotes/equity?symbol=KOTAKBANK"
+    },
+    "source": "Audited consolidated financial statements",
+    "incomeLabel": "Total income",
+    "profitLabel": "Net profit",
+    "periods": [
+      {
+        "year": 2024,
+        "fiscalYearEnd": "2024-03-31",
+        "facts": {
+          "revenue": {
+            "value": 94273.91,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/about-us/media-press-releases/2024/Q4FY24_Media-Release.pdf",
+            "locator": "Consolidated financial results, audited annual column, PDF page 5 items 3 and 17",
+            "label": "Total income",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 94273.91,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 18213.21,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/about-us/media-press-releases/2024/Q4FY24_Media-Release.pdf",
+            "locator": "Consolidated financial results, audited annual column, PDF page 5 items 3 and 17",
+            "label": "Profit after tax (item 17)",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 18213.21,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 445268.76,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/about-us/media-press-releases/2024/Q4FY24_Media-Release.pdf",
+            "locator": "Consolidated balance sheet",
+            "label": "Deposits",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 445268.76,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2024-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      },
+      {
+        "year": 2025,
+        "fiscalYearEnd": "2025-03-31",
+        "facts": {
+          "revenue": {
+            "value": 103076.1,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/governance/governance-sebi-tab/2026/q4-fy2026/financial_results_fy2026.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 17",
+            "label": "Total income",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 103076.1,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 22125.99,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/governance/governance-sebi-tab/2026/q4-fy2026/financial_results_fy2026.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 17",
+            "label": "Profit after tax (item 17)",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 22125.99,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 494707.48,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/governance/governance-sebi-tab/2026/q4-fy2026/financial_results_fy2026.pdf",
+            "locator": "Consolidated statement of assets and liabilities",
+            "label": "Deposits",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 494707.48,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2025-03-31",
+            "reportingBasis": "consolidated"
+          }
+        },
+        "comparabilityNote": "Reported earnings include exceptional gains. FY2025 included the gain on the general insurance divestment. FY2025 income is the comparative in the FY2026 filing and differs from the original FY2025 presentation.",
+        "comparisonBreak": true
+      },
+      {
+        "year": 2026,
+        "fiscalYearEnd": "2026-03-31",
+        "facts": {
+          "revenue": {
+            "value": 107563.7,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/governance/governance-sebi-tab/2026/q4-fy2026/financial_results_fy2026.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 17",
+            "label": "Total income",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 107563.7,
+            "normalizedUnit": "INR crore"
+          },
+          "profit": {
+            "value": 19287.89,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/governance/governance-sebi-tab/2026/q4-fy2026/financial_results_fy2026.pdf",
+            "locator": "Audited consolidated financial results, items 3 and 17",
+            "label": "Profit after tax (item 17)",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 19287.89,
+            "normalizedUnit": "INR crore"
+          },
+          "deposits": {
+            "value": 566940.33,
+            "originalUnit": "crore",
+            "currency": "INR",
+            "sourceUrl": "https://www.kotak.bank.in/content/dam/Kotak/investor-relation/governance/governance-sebi-tab/2026/q4-fy2026/financial_results_fy2026.pdf",
+            "locator": "Consolidated statement of assets and liabilities",
+            "label": "Deposits",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated",
+            "normalizedValue": 566940.33,
+            "normalizedUnit": "INR crore"
+          },
+          "assetQuality": {
+            "value": null,
+            "missingReason": "No audited consolidated gross NPA ratio was verified.",
+            "companyId": "KOTAKBANK",
+            "fiscalYearEnd": "2026-03-31",
+            "reportingBasis": "consolidated"
+          }
+        }
+      }
+    ]
+  }
+}
