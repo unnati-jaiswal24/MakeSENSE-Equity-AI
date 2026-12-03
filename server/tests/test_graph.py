@@ -52,6 +52,14 @@ def test_unknown_company_is_not_guessed():
     assert result["execution_log"][-1]["outcome"] == "not_found"
 
 
+def test_missing_demo_fixture_stops_without_a_report(monkeypatch, tmp_path):
+    monkeypatch.setattr(workflow, "FIXTURE_PATH", tmp_path / "missing.json")
+    result = workflow.run_research("DEMO")
+    assert result["status"] == "error"
+    assert result["error"] == "The financial fixture is unavailable or invalid."
+    assert "report" not in result
+
+
 def test_unsupported_investment_advice_is_refused():
     result = workflow.run_research("DEMO", "Should I buy DEMO? Give me a price target")
     assert result["status"] == "error"
@@ -149,31 +157,36 @@ def test_non_comparable_period_and_missing_asset_quality_stay_unavailable():
     result = workflow.run_research("HDFCBANK", financial_year=2026)
     assert result["status"] == "success"
     assert result["report"]["periods"][-1]["assetQuality"] is None
+    assert result["report"]["metrics"]["revenueTwoYear"] is None
     assert result["report"]["metrics"]["profitTwoYear"] is None
     assert result["report"]["metrics"]["profitGrowth"] is not None
 
 
-def test_filing_review_approves_only_revised_takeaway(monkeypatch):
+def test_filing_review_approves_a_locally_verified_revision(monkeypatch):
     import sys
     from types import SimpleNamespace
 
     monkeypatch.setenv("MAKESENSE_AI_DRAFT", "1")
     calls = []
+    revenue_citations = ["RELIANCE:2025:revenue", "RELIANCE:2026:revenue"]
 
     def write(evidence, metrics, revision=None):
         calls.append(revision)
         assert all(item["company_id"] == "RELIANCE" for item in evidence)
-        return {"takeaway": "Revenue increased." if revision else "Revenue fell.",
-                "evidence_ids": [evidence[-1]["id"]]}
+        value = metrics["revenueGrowth"]
+        takeaway = "Revenue increased." if revision is None else f"Revenue increased by {value:.1f}%."
+        return {"takeaway": takeaway, "evidence_ids": revenue_citations}
 
     def review(draft, evidence, metrics):
-        if draft["takeaway"] == "Revenue fell.":
-            return {"verdict": "revise", "issues": ["Revenue increased."]}
+        if "%" not in draft["takeaway"]:
+            return {"verdict": "revise", "issues": ["Include the measured change."]}
         return {"verdict": "pass", "issues": []}
 
     monkeypatch.setitem(sys.modules, "llm_writer", SimpleNamespace(write_draft=write))
     monkeypatch.setitem(sys.modules, "llm_reviewer", SimpleNamespace(review_draft=review))
     result = workflow.run_research("RELIANCE", financial_year=2026)
     assert result["status"] == "success"
-    assert result["report"]["aiNarrative"]["takeaway"] == "Revenue increased."
-    assert len(calls) == 2 and calls[1]["issues"] == ["Revenue increased."]
+    assert result["report"]["aiNarrative"]["takeaway"] == f"Revenue increased by {result['report']['metrics']['revenueGrowth']:.1f}%."
+    assert len(result["report"]["aiNarrative"]["citations"]) == 2
+    assert len(calls) == 2
+    assert calls[1]["issues"] == ["Include the measured change."]

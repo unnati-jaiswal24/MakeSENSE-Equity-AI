@@ -245,15 +245,38 @@ function render(doc, palette, report) {
     : `Compared with the previous year, ${takeaway}. Valuation remains unknown.`
 
   text(doc, palette, summary, margin, 752, width)
+  if (approvedTakeaway && report.aiNarrative?.citations?.length) {
+    const citationStart = margin + 52
+    const citationRight = margin + width
+    let citationX = citationStart
+    let citationRow = 0
+    doc.font('Helvetica-Bold').fontSize(7).fillColor(palette.muted).text('AI evidence:', margin, 793, { lineBreak: false })
+    doc.font('Helvetica').fontSize(7).fillColor(palette.blue)
+    report.aiNarrative.citations.forEach((citation, index) => {
+      const period = Number.isInteger(citation.financialYear) ? fy(citation.financialYear) : 'Business overview'
+      const label = `${period} ${String(citation.metric || 'source').replaceAll('_', ' ')}`
+      const labelWidth = doc.widthOfString(label)
+      const gap = index < report.aiNarrative.citations.length - 1 ? 10 : 0
+      if (citationX + labelWidth > citationRight) {
+        if (citationRow >= 2) throw new Error('AI evidence citations exceed available PDF space')
+        citationRow += 1
+        citationX = citationStart
+      }
+      const citationY = 793 + citationRow * 9
+      doc.text(label, citationX, citationY, { lineBreak: false })
+      if (citation.sourceUrl) doc.link(citationX, citationY - 1, labelWidth, 10, citation.sourceUrl)
+      citationX += labelWidth + gap
+    })
+  }
   if (filingBacked) {
     const filing = latest.facts.revenue
     const citation = `Filing: ${fy(latest.year)} audited consolidated results`
-    text(doc, palette, citation, margin, 810, width, { size: 8.5, fill: palette.blue })
-    doc.link(margin, 809, 220, 12, filing.sourceUrl)
+    text(doc, palette, citation, margin, 828, width, { size: 8.5, fill: palette.blue })
+    doc.link(margin, 827, 220, 12, filing.sourceUrl)
     if (first !== latest && first.facts?.revenue?.sourceUrl && first.facts.revenue.sourceUrl !== filing.sourceUrl) {
-      text(doc, palette, `Earlier filing: ${fy(first.year)}`, margin + 250, 810, width - 250,
+      text(doc, palette, `Earlier filing: ${fy(first.year)}`, margin + 250, 828, width - 250,
         { size: 8.5, fill: palette.blue })
-      doc.link(margin + 250, 809, 130, 12, first.facts.revenue.sourceUrl)
+      doc.link(margin + 250, 827, 130, 12, first.facts.revenue.sourceUrl)
     }
   }
 }

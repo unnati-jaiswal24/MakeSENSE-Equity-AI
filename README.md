@@ -1,45 +1,49 @@
 # MakeSENSE Equity AI
 
-MakeSENSE is an academic equity-research demo for Indian listed companies. The backend accepts a company symbol, runs a bounded LangGraph workflow against one **synthetic** fixture (`DEMO`), checks calculated financial metrics, and returns a one-page beginner research PDF. The React app provides company discovery pages and browser-local previews, plus company and financial-year selection for the supported backend sample PDF. It does not provide live market data, LLM-generated analysis, investment advice, or authentication.
+MakeSENSE is an academic equity-research demo for Indian listed companies. The research API supports filing-backed reports for ten companies and a clearly labeled synthetic `DEMO` fixture. A bounded Python LangGraph workflow validates filing provenance, calculates comparable metrics, and can optionally send a cited draft through Gemini Writer and Reviewer. The React app also provides local illustrative previews. The filing catalog is a fixed local dataset; there is no live filing or market-data retrieval.
 
 ## Current capabilities
 
-- Search a six-company informational directory in the React/Vite frontend.
-- Create and save clearly marked demo previews in browser local storage.
-- Request and open/download the actual synthetic backend PDF from the Research workspace.
-- Request a PDF from the Express API for the `DEMO` fixture.
-- Run LangGraph input validation, intent routing, fixture retrieval, metric calculation, and verification.
-- Check the report structure before rendering the PDF.
-- Reject unknown fixture symbols, unsupported advice/comparison queries, malformed inputs, and incomplete financial data.
+- Search a filing-backed company catalog in the React/Vite frontend.
+- Create an account, sign in, restore a session after reload, and sign out.
+- Generate and persist private filing-backed PDF reports, with Light/Dark PDF themes.
+- Review recent and saved reports from PostgreSQL; report metadata and PDF bytes are scoped to the owning user.
+- Try a separate public `DEMO` PDF flow; it is synthetic and is not added to account history.
+- Validate company, period, reporting basis, citation provenance, normalized amounts, and calculations in LangGraph.
+- Keep missing metrics unavailable and withhold comparisons across marked comparability breaks.
+- Optionally run cited Gemini Writer → deterministic claim checks → Gemini Reviewer, with at most one revision.
+- Check the report and AI citations before PDF rendering; fail closed on unreviewed text or renderer errors.
 
-All financial values in the report endpoint come from `server/fixtures/companyFinancialData.json` and are fictional. The homepage's showcase data is also illustrative. Neither is current market data.
+The `DEMO` values are synthetic. Other backend reports use the audited filing records and sources stored in `server/fixtures/filingFinancialData.json`; this catalog is not refreshed at request time. The homepage showcase and local preview cards remain illustrative.
 
 ## Architecture
 
 ```text
-React + Vite UI ── local preview/search ── browser localStorage
-        └──────── backend sample PDF ───────┐
-                                            v
-
-POST /research ── Express ── bounded Python process ── LangGraph
-                                           │               ├─ validate + classify
-                                           │               ├─ read DEMO JSON fixture
-                                           │               ├─ calculate + verify metrics
-                                           └─ PDFKit ◀──── report validation
+React + Vite ── signup/login ── Express auth ── PostgreSQL
+       │                           │               ├─ users and device sessions
+       │                           │               └─ owned reports and PDF bytes
+       └── protected dashboard ────┘
+                    │
+POST /api/research ── auth/session ── bounded Python process ── LangGraph
+                                              │                  ├─ retrieve filing facts
+                                              │                  ├─ calculate + verify metrics
+                                              │                  └─ optional cited AI checks
+                                              └─ PDFKit ◀──── document/evidence validation
 ```
 
-The API's Python subprocess has an 8 second timeout and a 1 MiB output limit. The graph is acyclic with a recursion limit of 20. Local research previews remain separate and never claim LangGraph execution. There are no LLM calls or external tools/APIs in the current implementation. See [`documentation/architecture.md`](documentation/architecture.md), [`documentation/architecture_diagram.mmd`](documentation/architecture_diagram.mmd), and [`documentation/workflow_diagram.mmd`](documentation/workflow_diagram.mmd).
+The subprocess is limited to eight seconds in deterministic mode and 60 seconds when Gemini drafting is enabled; stdout is capped at 1 MiB and LangGraph recursion at 20 steps. Session and report ownership are enforced in Express before data is returned. See [`documentation/architecture.md`](documentation/architecture.md), [`documentation/authentication-and-4nf.md`](documentation/authentication-and-4nf.md), and [`documentation/filing-coverage.md`](documentation/filing-coverage.md).
 
 ## Technology
 
 - Frontend: React 19, React Router, Vite, Recharts, Lucide.
-- API and PDF: Node.js, Express 5, PDFKit.
+- API and PDF: Node.js, Express 5, Prisma 7, PostgreSQL, PDFKit.
+- Authentication: bcryptjs password hashing, signed JWT access tokens, rotating HttpOnly refresh cookies.
 - Workflow: Python 3.10+ and LangGraph.
 - Evaluation: pytest and a deterministic Python evaluation runner.
 
 ## Setup
 
-Prerequisites: Node.js 20.19+ or 22.12+, Python 3.10+, pip.
+Prerequisites: Node.js 20.19+ or 22.12+, PostgreSQL, Python 3.10+, pip.
 
 Install and run the frontend:
 
@@ -54,13 +58,16 @@ Install and run the API (in another terminal):
 ```bash
 cd server
 npm install
+# If server/.env does not exist yet, copy .env.example to .env. Preserve an existing DATABASE_URL.
+npx prisma generate
+npm run migrate:deploy
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 npm start
 ```
 
-Optional environment settings: `PORT` (Express port, default `3000`) and `PYTHON_BIN` (Python executable, default `python3`). No API keys or `.env` file are required. If Python uses a virtual environment, set `PYTHON_BIN` to its interpreter path or activate it before starting Node.
+Set `DATABASE_URL` to the local `makesense_dev` database and set `JWT_ACCESS_SECRET` in `server/.env` to at least 32 random bytes. `CLIENT_ORIGIN` must match the frontend origin. Keep `.env` out of commits and logs. `PORT` defaults to `3000`; `PYTHON_BIN` defaults to `python3`. Deterministic reports require no AI key. To enable Gemini drafts, also set `MAKESENSE_AI_DRAFT=1` and `GEMINI_API_KEY`; Gemini failures block PDF delivery. If Python uses a virtual environment, activate it or set `PYTHON_BIN` to its interpreter.
 
 Request the sample PDF:
 
@@ -71,22 +78,28 @@ curl --fail -X POST http://localhost:3000/research \
   -o DEMO-equity-research.pdf
 ```
 
-`POST /research` accepts `{ "symbol": "DEMO" }` or a supported query containing `DEMO`. Pass an optional integer `financialYear` (2023, 2024, or 2025) to choose the ending year. Requests without a year use the latest fixture year. Unknown symbols return 404; invalid input returns 400; unsupported intents and validation failures return a structured error response. The PDF contains a synthetic-data disclaimer.
+`GET /api/research/companies` is public. `POST /api/research` accepts `{ "symbol": "TCS", "financialYear": 2026, "theme": "dark" }`; filing-backed generation requires a valid access token. It saves the validated PDF to the owner’s report history and returns an `X-Report-Id`. The `DEMO` sample is intentionally public and is not persisted. `theme` may be `light` or `dark`, independently of the website theme. Auth endpoints are `/api/auth/signup`, `/login`, `/refresh`, `/me`, and `/logout`; private history and PDF endpoints are under `/api/reports`. See the API/session guide in [`documentation/authentication-and-4nf.md`](documentation/authentication-and-4nf.md).
 
 ## Tests and evaluation
 
 From the repository root, with LangGraph and pytest installed:
 
 ```bash
-python3 -m pytest -q server/tests
+env MAKESENSE_AI_DRAFT=0 python3 -m pytest -q server/tests
 python3 -m server.evaluation.run_evaluation
-npm --prefix server test
+env MAKESENSE_AI_DRAFT=0 PYTHON_BIN=python3 npm --prefix server test
+npm --prefix client test
+npm --prefix client run build
+env PYTHON_BIN=python3 npm --prefix server run test:integration
+python3 -m server.evaluation.smoke_filings
 npm --prefix server run report
 ```
 
-The evaluation runner executes the JSON cases and writes raw results to `server/evaluation/evaluation_results.json`. API, LLM, and external-tool outage cases are marked not applicable because those integrations do not exist. The measured score is limited to deterministic workflow behavior, not answer relevance or live-data reliability. See `server/evaluation/evaluation_summary.md` for the latest run.
+The evaluation runner forces Gemini off and writes deterministic results to `server/evaluation/evaluation_results.json`. The 22-case suite includes 19 applicable checks; provider outages are N/A there because they are covered with mocked Writer/Reviewer failures in pytest. The offline smoke script checks all 10 companies across their three configured financial years. These runs do not contact Gemini or live financial APIs. See `documentation/project_audit.md` for the guardrail-to-test table and limitations.
 
 For the Python test dependency, install `server/requirements-dev.txt` in the same virtual environment.
+
+The integration runner reads the local `server/.env`, verifies the configured PostgreSQL host is loopback, creates/uses only `makesense_test`, applies migrations there, and runs auth/report ownership tests. It never resets `makesense_dev` and refuses hosted database URLs.
 
 The report command builds `documentation/project_report.pdf` from the latest raw evaluation results. Frontend checks:
 
@@ -105,10 +118,11 @@ npm run build
 
 ## Known limitations
 
-- Only `DEMO` is available to the backend report workflow, and its values are synthetic.
-- The public company directory and homepage showcase use local illustrative data; only the explicit backend sample action calls the report API.
-- There is no LLM, live market API, annual-report retrieval, comparison workflow, database, account system, or frontend PDF-download integration.
+- Financial filings are a curated local dataset, not live retrieval; future filing updates need revalidation.
+- Gemini drafting is optional and disabled by default. No live Gemini evaluation has been run; tests use mocked model responses.
+- Local previews and the homepage showcase are illustrative and separate from verified filing-backed PDFs.
+- The deterministic narrative checks catch citations, explicit numbers, years, and trend direction; they are not a full semantic entailment system for every qualitative statement.
 - Intent routing is conservative keyword logic, not a trained classifier.
-- Current evaluation covers the local graph and its guardrails only.
+- The optional smoke check verifies local catalog behavior, not that every source PDF remains available online or that filing facts are accurate beyond the existing audit.
 
 This academic demo is for research and education, not a recommendation to buy, sell, or hold any security.

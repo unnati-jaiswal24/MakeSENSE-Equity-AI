@@ -5,7 +5,8 @@ The catalog records audited consolidated periods ended March 31. FY2026 YoY uses
 - `DEMO` retains the synthetic fixtures and the PDF badge. Company selection uses the same catalog as the filing loader and enables a year when operating revenue or total income and profit have citations.
 - The PDF accepts an earliest year without prior-year data, displays missing figures as unavailable, and uses sector-specific metrics. The fixture keeps borrowings and lease liabilities distinct.
 - Financial facts retain their original label, currency, unit, source and locator alongside their normalized value. For a borrowing or lease total, component values come from the indicated balance sheet. No market quotes or market capitalizations are part of these fixtures.
-- The pre-render document check runs after the graph. With `MAKESENSE_AI_DRAFT=1`, the Writer and Reviewer see period-matched evidence, and unapproved drafts stay out of the PDF. With the flag off, the PDF uses a deterministic takeaway.
+- The pre-render document check runs after the graph. With `MAKESENSE_AI_DRAFT=1`, the Writer and Reviewer see period-matched evidence. A deterministic local check validates company/year citations, explicit numbers and trend direction before Reviewer approval; unapproved drafts stay out of the PDF. One revision is permitted. With the flag off, the PDF uses a deterministic rules-based takeaway and makes no provider call. AI errors fail closed rather than falling back silently.
+- Tests mock Writer and Reviewer responses and do not contact Gemini. `python3 -m server.evaluation.smoke_filings` checks all 30 configured company/year pairs offline; it does not fetch or re-audit source URLs.
 
 | Company and ID | Basis | FY2024 | FY2025 | FY2026 | Gaps and comparability |
 | --- | --- | --- | --- | --- | --- | --- |

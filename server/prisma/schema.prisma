@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  // Emit CommonJS so the existing Express server can use `require()`.
+  provider   = "prisma-client-js"
+  output   = "../generated/prisma"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+  reports      Report[]
+}
+
+model Session {
+  id               String    @id @default(cuid())
+  userId           String
+  createdAt        DateTime  @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  user             User      @relation(fields: [userId], references: [id])
+  refreshTokens    SessionRefreshToken[]
+
+  @@index([userId])
+}
+
+model SessionRefreshToken {
+  id        String    @id @default(cuid())
+  sessionId String
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+  session   Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+}
+
+model Report {
+  id             String   @id @default(cuid())
+  userId         String
+  companySymbol  String
+  fiscalYear     Int
+  reportingBasis String
+  pdfTheme       PdfTheme
+  filename       String
+  pdf            Bytes
+  savedAt        DateTime?
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+enum PdfTheme {
+  light
+  dark
+}

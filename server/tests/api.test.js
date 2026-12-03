@@ -4,8 +4,10 @@ const app = require('../src/app')
 
 let server
 let baseUrl
+const priorAiFlag = process.env.MAKESENSE_AI_DRAFT
 
 before(async () => {
+  process.env.MAKESENSE_AI_DRAFT = '0'
   server = app.listen(0)
   await new Promise(resolve => server.once('listening', resolve))
   baseUrl = `http://127.0.0.1:${server.address().port}`
@@ -13,6 +15,8 @@ before(async () => {
 
 after(async () => {
   if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+  if (priorAiFlag === undefined) delete process.env.MAKESENSE_AI_DRAFT
+  else process.env.MAKESENSE_AI_DRAFT = priorAiFlag
 })
 
 test('known synthetic fixture returns a generated PDF', async () => {
@@ -87,6 +91,19 @@ test('unsupported and malformed ending years return structured errors', async ()
   }
 })
 
+test('unsupported PDF themes and malformed company identifiers return clear errors', async () => {
+  for (const [body, status, message] of [
+    [{ symbol: 'TCS', theme: 'neon' }, 400, /PDF theme/],
+    [{ symbol: '../TCS' }, 400, /invalid characters/],
+  ]) {
+    const response = await fetch(`${baseUrl}/api/research`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    })
+    assert.equal(response.status, status)
+    assert.match((await response.json()).error, message)
+  }
+})
+
 test('explicit Light and Dark themes return separate single-page downloads', async () => {
   for (const theme of ['light', 'dark']) {
     const response = await fetch(`${baseUrl}/research`, {
@@ -110,18 +127,12 @@ test('company catalog exposes audited periods and a distinct NSE company', async
   assert.equal(catalog.find(company => company.ticker === 'NSE-INDIA').bse, undefined)
 })
 
-test('filing-backed reports produce A4 PDFs with links in both themes', async () => {
-  for (const [symbol, theme] of [['HDFCBANK', 'light'], ['RELIANCE', 'dark']]) {
-    const response = await fetch(`${baseUrl}/api/research`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ symbol, theme, financialYear: 2026 }),
-    })
-    assert.equal(response.status, 200)
-    assert.match(response.headers.get('content-disposition'), new RegExp(`${symbol}-FY2026.*${theme}`))
-    const pdf = Buffer.from(await response.arrayBuffer()).toString('latin1')
-    assert.equal((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1)
-    assert.match(pdf, /\/MediaBox\s*\[0 0 595\.28 841\.89\]/)
-    assert.match(pdf, /\/Subtype\s*\/Link/)
-  }
+test('filing-backed report generation requires an authenticated account', async () => {
+  const response = await fetch(`${baseUrl}/api/research`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol: 'HDFCBANK', theme: 'light', financialYear: 2026 }),
+  })
+  assert.equal(response.status, 401)
+  assert.match((await response.json()).error, /sign in/i)
 })

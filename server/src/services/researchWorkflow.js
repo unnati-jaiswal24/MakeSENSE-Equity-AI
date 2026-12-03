@@ -14,7 +14,7 @@ module.exports = function runResearchWorkflow(input) {
       env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
     })
     let stdout = ''
-    let stderr = ''
+    let stderrReceived = false
     let settled = false
     const timer = setTimeout(() => {
       child.kill('SIGKILL')
@@ -38,7 +38,7 @@ module.exports = function runResearchWorkflow(input) {
         finish(new Error('Research workflow output exceeded limit'))
       }
     })
-    child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-2000) })
+    child.stderr.on('data', () => { stderrReceived = true })
     child.once('error', () => finish(new Error('Research workflow is unavailable')))
     child.once('close', code => {
       if (settled) return
@@ -50,7 +50,7 @@ module.exports = function runResearchWorkflow(input) {
         finish(null, result)
       } catch {
         // Keep details in server logs; return a generic message to callers.
-        if (stderr) console.error(stderr.trim())
+        if (stderrReceived) console.error('Research workflow returned invalid output')
         finish(new Error('Research workflow returned an invalid response'))
       }
     })

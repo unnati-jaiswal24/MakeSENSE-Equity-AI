@@ -13,12 +13,14 @@ test('requests the existing endpoint and accepts its PDF attachment', async (con
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'attachment; filename="DEMO-equity-research.pdf"',
+        'X-Report-Id': 'public-sample-does-not-set-id',
       },
     })
   })
 
   const result = await requestResearchPdf({ symbol: 'DEMO', financialYear: 2025, theme: 'light' })
   assert.equal(result.filename, 'DEMO-equity-research.pdf')
+  assert.equal(result.reportId, 'public-sample-does-not-set-id')
   assert.equal(new TextDecoder().decode(await result.blob.slice(0, 4).arrayBuffer()), '%PDF')
 })
 
@@ -39,6 +41,17 @@ test('handles network failures with an actionable message', async (context) => {
     requestResearchPdf({ symbol: 'DEMO' }),
     /Check that the backend is running/,
   )
+})
+
+test('forwards cancellation and preserves AbortError for an obsolete selection', async (context) => {
+  const controller = new AbortController()
+  context.mock.method(globalThis, 'fetch', (_url, options) => new Promise((_resolve, reject) => {
+    assert.equal(options.signal, controller.signal)
+    options.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
+  }))
+  const request = requestResearchPdf({ symbol: 'TCS', financialYear: 2026, signal: controller.signal })
+  controller.abort()
+  await assert.rejects(request, error => error.name === 'AbortError')
 })
 
 test('rejects a non-PDF success response', async (context) => {

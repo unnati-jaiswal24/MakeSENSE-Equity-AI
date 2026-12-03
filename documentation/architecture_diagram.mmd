@@ -1,19 +1,24 @@
 flowchart LR
   User --> UI[React + Vite UI]
-  UI --> Local[Browser localStorage\npreview, recent, saved]
-  UI -->|Explicit backend sample PDF action| API[Express POST /research]
-  API -->|JSON symbol/query| Adapter[Python subprocess adapter\n8s timeout, 1 MiB cap]
+  UI -->|signup/login + refresh cookie| Auth[Express auth API]
+  Auth --> DB[(PostgreSQL\nusers, sessions, refresh token hashes)]
+  UI -->|Bearer access JWT| API[Express POST /api/research]
+  API -->|verify session + owner| DB
+  UI -->|report history / PDF / saved state| Reports[Express /api/reports]
+  Reports -->|owner-scoped reads and updates| DB
+  API -->|DEMO public; filing reports require auth| Adapter[Python subprocess adapter\n8s/60s timeout, 1 MiB cap]
   Adapter --> Graph[LangGraph StateGraph\nTyped ResearchState]
   Graph --> Guard[Input validation + intent routing]
-  Guard --> Fixture[Local DEMO JSON fixture\nsynthetic data]
+  Guard --> Fixture[Local filing catalog + DEMO fixture]
   Fixture --> Calc[Financial metric calculator]
   Calc --> Verify[Metric + source verification]
-  Verify -->|verified synthetic report| DocCheck[JavaScript document check]
+  Verify -->|verified report| DocCheck[JavaScript document check]
   DocCheck --> PDF[PDFKit generator]
-  PDF -->|PDF response| User
+  PDF -->|filing-backed PDF bytes + metadata| DB
+  PDF -->|private PDF response| User
+  PDF -->|public synthetic sample response| User
   Graph -.->|unsupported/unknown/error| Error[Structured error response]
   Verify -.->|findings| Error
-  LLM[LLM provider: not implemented]
-  External[External financial APIs: not implemented]
-  Graph -.->|not configured| LLM
+  Graph -.->|optional cited draft| LLM[Optional Gemini Writer → guardrails → Reviewer]
+  External[Live financial APIs: not configured]
   Graph -.->|not configured| External

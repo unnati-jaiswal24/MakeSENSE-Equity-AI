@@ -1,3 +1,5 @@
+import { authFetch } from './authApi.js'
+
 const endpoint = '/api/research'
 
 async function readError(response) {
@@ -14,13 +16,14 @@ async function readError(response) {
 export async function requestResearchPdf({ symbol, query = '', financialYear, theme, signal }) {
   let response
   try {
-    response = await fetch(endpoint, {
+    response = await authFetch(endpoint, {
       method: 'POST',
       signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/pdf, application/json' },
       body: JSON.stringify({ symbol, query, financialYear, theme }),
     })
-  } catch {
+  } catch (failure) {
+    if (signal?.aborted) throw failure
     throw new Error('Could not reach the research API. Check that the backend is running.')
   }
 
@@ -40,7 +43,7 @@ export async function requestResearchPdf({ symbol, query = '', financialYear, th
   const safeFilename = decodeURIComponent(filename || `${symbol}-equity-research.pdf`)
     .replace(/[\\/]/g, '_')
 
-  return { blob, filename: safeFilename }
+  return { blob, filename: safeFilename, reportId: response.headers.get('X-Report-Id') }
 }
 
 export async function getResearchCompanies(signal) {

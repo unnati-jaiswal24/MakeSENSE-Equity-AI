@@ -1,63 +1,62 @@
-# MakeSENSE Equity AI: implementation audit
+# MakeSENSE Equity AI: guardrails and evaluation audit
 
-Audit date: 2026-12-02. Scope: repository source and configuration, excluding generated dependencies and build output.
+Audit date: 2026-12-03. Scope: the React Research form, Express research endpoints, Python LangGraph workflow, local filing fixtures, optional Gemini Writer/Reviewer, document check, and PDFKit output. The backend supports ten filing-backed companies plus the synthetic DEMO sample.
 
-## Verified architecture
+## Authentication and report ownership
 
-| Layer | Implemented behavior |
-|---|---|
-| Frontend | React 19/Vite single-page app with public company information pages and a demo workspace. `researchService.js` stores report previews and saved IDs in `localStorage`; a separate `researchApi.js` action calls the Express API to retrieve the supported synthetic PDF. |
-| API | Express 5 exposes `POST /research`; it validates request types and body size, then invokes a Python workflow subprocess. |
-| Workflow | Added code-based Python LangGraph `StateGraph` with typed state, conditional routing, and an acyclic path: input validation → intent classification → fixture retrieval → calculations → independent arithmetic/source verification. It is bounded by a 20-step graph recursion limit and an 8-second Express subprocess timeout. |
-| Data | The API loads one local synthetic `DEMO` record from `server/fixtures/companyFinancialData.json`. No market feed, annual-report service, database, external financial source, or LLM provider is configured. |
-| Analysis | Revenue growth, profit growth, profit margin, debt change, debt change percentage, and debt-to-equity are derived from the two fixture periods. The verifier independently recomputes those formulas. |
-| Report | JavaScript document validation checks identity, periods, source, units, quotes, and metric types; PDFKit renders a one-page beginner research sheet with a synthetic-data disclaimer and transparent no-LLM limitation. |
-| Errors | Graph handles invalid and unsupported input, unknown fixture symbols, missing/malformed metrics, and source mismatch. Express applies JSON parsing limits and returns bounded JSON errors. |
+- Signup normalizes email and bcrypt-hashes the password; PostgreSQL enforces unique email. Login errors are generic and authentication routes are rate-limited.
+- A signed 10-minute JWT carries user and session IDs and is checked against the active PostgreSQL session on every protected request. React keeps the access token in memory; a rotating HttpOnly refresh cookie restores a session after reload. Refresh token hashes, usage state, and expiration are stored per device; concurrent attempts are atomic and reuse revokes that session.
+- `GET /api/research/companies` and the synthetic `DEMO` PDF remain public. Filing-backed generation requires authentication, then persists the validated PDF and metadata to the authenticated owner. History, saved-state changes, report details, and direct PDF downloads all query by report ID and session owner. Missing and foreign report IDs return 404.
+- Dashboard totals, Recent Analyses, and Saved Reports are API-backed. Old browser previews are not copied into account history. The private report PDF is stored as PostgreSQL bytes.
+- CORS uses an exact origin allow-list. Refresh/logout require a matching `Origin`; refresh cookies are HttpOnly and SameSite=Lax (Secure in production). See [`authentication-and-4nf.md`](authentication-and-4nf.md) for the schema diagram, candidate keys, FDs, MVD/4NF reasoning, and token flow.
+- The follow-up migration `20261203130000_session_refresh_history_and_saved_reports` decomposes refresh-token history into one row per issued token and adds account timestamps/saved state. Prisma 7 generates a CommonJS client for Express.
+- `npm run test:integration` validates only loopback PostgreSQL URLs, creates/uses `makesense_test`, applies migrations, and runs auth/ownership tests. It does not reset or migrate `makesense_dev`.
 
-## Previously present, now clarified
+## Guardrails and Evaluations
 
-The initial README described an eight-stage autonomous multi-agent workflow and broad external financial retrieval. Those capabilities were not present in the inspected source. It also listed team attributions without supporting contribution records. Current documentation corrects those claims and marks the attributions unverified pending team confirmation.
-
-## Tools and integrations
-
-| Tool/integration | Purpose and input | Output/source | Error handling | Test status |
+| Guardrail | Where it runs | What it checks | Failure behavior | Regression test |
 |---|---|---|---|---|
-| Local fixture retrieval | Normalized symbol | JSON fixture file, only `DEMO` | Graph returns unavailable/error; malformed/missing file is handled | Workflow tests and evaluation run |
-| Financial metric calculation | Two periods of revenue, profit, debt, equity | Growth %, profit margin %, debt/equity ratio | Rejects missing/malformed values; zero denominators become unavailable (`null`) | Unit tests and evaluation run |
-| Metric/source verifier | Report and derived metrics | Findings or pass | Blocks conflicting source identity and mismatched arithmetic | Unit tests and evaluation run |
-| Document check | Structured report | Pass/findings before rendering | HTTP 422 on failure | Reached by Express integration test |
-| PDFKit renderer | Validated report | One-page A4 PDF buffer | Express returns generic 503 on rendering/workflow errors | One-page structure checked by Express integration test and rendered for visual inspection |
-| LLM / external APIs | None implemented | None | Not applicable | Not applicable |
+| Request size and JSON shape | `server/src/app.js`, `researchRoutes.js` | Strict JSON, 8 KiB limit, symbol/query types, four-digit integer year, `light`/`dark` PDF theme | 400 for malformed/invalid input; 413 for oversized body | `server/tests/api.test.js`: malformed JSON, oversized body, invalid symbol/year/theme |
+| Company and year selection | `server/langgraph/graph.py:retrieve_company`, `filing_data.py` | Catalog symbol exists and selected ending year has supported data | Structured error; no report or PDF | `server/tests/test_graph.py`; `api.test.js`: unknown company/year |
+| Filing provenance | `server/langgraph/filing_data.py:load_company` | Each numeric fact matches company ID, fiscal year end, consolidated basis, INR, HTTPS source, locator, label, and normalized amount; missing values require a reason | Loader rejects the filing and graph stops before report generation | `server/tests/test_filing_integrity.py`; `server/evaluation/smoke_filings.py` |
+| Calculation and comparability | `graph.py:filing_metrics`, `verify_report` | Adjacent-year YoY uses the prior fiscal year; two-year change is separately calculated; breaks suppress affected comparisons; zero denominators/missing prior values remain `null` | Required latest income/profit missing: no report. Non-required missing metrics or a broken comparison: report may continue with unavailable metrics | `server/tests/test_graph.py`, `test_ai_guardrails.py`; evaluation cases for missing denominator and HDFC merger break |
+| Draft citations and claim checks | `graph.py:review_report`, `draft_validation.py` | Unique supplied citations, same company and selected periods, verified basis/source, supported numbers/years, trend direction, and instruction-like or disallowed claims | Local check requests one revision; a second rejection blocks AI text and the PDF | `server/tests/test_ai_guardrails.py`: fabricated figure, wrong trend, missing citation, mixed company/year, and injected instructions |
+| Model Reviewer and revision bound | `llm_reviewer.py`, `graph.py:review_report` | Reviewer response schema/verdict; the reviewer cannot override local rejection; one revision maximum | Timeout, malformed response, rejection after one revision, or provider error fails closed with a safe API error; no AI narrative reaches PDF | `server/tests/test_ai_guardrails.py`: mocked reviewer pass/revise, timeout, malformed output |
+| Deterministic mode | `graph.py:draft_report` | With `MAKESENSE_AI_DRAFT` disabled, no Gemini call is made and the verified rules-based report remains available | Deterministic report continues; no AI narrative is labeled as generated | `server/tests/test_ai_guardrails.py`: Gemini-disabled path |
+| Document/evidence validation | `documentCheckAgent.js`, `pdfInspector.js` | Report fields and, when present, AI evidence IDs, company, year, basis, locator, and source URL | HTTP 422 before renderer; no PDF attachment | `server/tests/pdfInspector.test.js`, `researchRoutes.test.js` |
+| Workflow and renderer failures | `researchWorkflow.js`, `researchRoutes.js` | Python subprocess timeout/output cap, workflow status, PDF renderer completion | Safe 503 JSON response; no partial/false PDF download; server logs error class only | `server/tests/researchRoutes.test.js`; subprocess caps are code-reviewed, not waited out in tests |
+| Frontend recovery and selection | `Workspace.jsx`, `researchApi.js` | Loading disables duplicate clicks; keyed company/year panel aborts on replacement; response checks abort before state update; PDF theme is separate from site theme | Obsolete response is ignored; actionable API errors remain retryable | `client/src/researchApi.test.js`: cancellation; `server/tests/api.test.js`: selected year and separate PDF themes |
+| One-page PDF output | `pdfGenerator.js` and API route | A4 media box, one page, citations/theme-specific filename, valid response type | Renderer errors return JSON error instead of attachment | `server/tests/api.test.js`: public DEMO themes; `auth.integration.js`: stored filing-backed PDF and owner download |
 
-## Risks and failure points
+### Failure and fallback behavior
 
-- Data is fictional, single-company, and not timestamped as a market observation. It must never be described as verified/live financial information.
-- The frontend's company directory and local preview generation use illustrative/local data; the backend PDF action is a separate synthetic fixture flow.
-- Intent classification is a small keyword gate; unsupported/ambiguous language is not handled by an LLM.
-- Python LangGraph is a required runtime dependency for the Express report route. If unavailable, the API fails closed with 503.
-- No database, authentication, secret store, or third-party API credentials exist in this repository.
-- The Express-to-Python process is bounded by wall time and output bytes, but it does not yet implement retries because the local workflow has no transient external calls.
+- Invalid requests, unknown companies/years, invalid filing provenance, verifier mismatches, missing required latest revenue/profit, and document-check failures block the PDF.
+- Missing non-critical figures, zero denominators, missing historical comparatives, and flagged merger/restatement comparisons remain unavailable rather than being replaced with zero. The report may continue if the required latest income and profit facts are present.
+- When Gemini is disabled, the deterministic report is the normal mode. When Gemini is enabled, writer/reviewer timeouts, malformed output, unsupported claims, missing citations, or an unresolved revision block the PDF. There is no silent AI-to-deterministic fallback.
+- Express has an 8-second subprocess limit in deterministic mode and 60 seconds in AI mode, plus a 1 MiB stdout cap. Process and PDF errors return a generic 503; no partial PDF is sent. API logs retain only the error class, not provider text or credentials.
+- The Writer and Reviewer receive source material as data and are instructed to ignore embedded instructions. A local check also rejects common instruction-injection wording in the produced takeaway.
 
-## Security and guardrails
+### Repeatable test commands and current results
 
-- JSON request limit: 8 KiB; symbol and query type/length/character validation occurs in the API/graph.
-- Python child process gets an 8-second timeout and output cap; caller receives generic error text rather than environment details.
-- Graph recursion limit: 20; current graph is acyclic and has no retry loop.
-- Only the known synthetic fixture is returned. No fallback invents a company or missing metric.
-- Data source is checked against the fixture label; derived calculations are independently recomputed.
-- The report marks fixture values as fictional. No claim of live market pricing is supported.
+Run from the repository root. Set `PYTHON_BIN` to the interpreter where `server/requirements.txt` and `requirements-dev.txt` are installed if it is not `python3`.
 
-## Implementation checklist
+```bash
+env MAKESENSE_AI_DRAFT=0 python3 -m pytest -q server/tests
+env MAKESENSE_AI_DRAFT=0 PYTHON_BIN=python3 npm --prefix server test
+npm --prefix client test
+env PYTHON_BIN=python3 npm --prefix server run test:integration
+python3 -m server.evaluation.run_evaluation
+python3 -m server.evaluation.smoke_filings
+```
 
-- [x] Inventory frontend, backend, fixture, API routes, graph, integrations, error handling, and existing test setup.
-- [x] Add typed LangGraph workflow and connect the existing Express report endpoint.
-- [x] Add bounded input/process execution and financial/source checks.
-- [x] Add the frontend API layer for the supported backend PDF flow with loading/error/download handling.
-- [x] Add reproducible Python workflow tests, Express endpoint tests, and a JSON evaluation set/runner.
-- [x] Document the actual architecture, workflow and demo steps.
-- [x] Generate the concise report and submission archive.
-- [ ] Confirm team member contributions and provide/approve a real demo recording (external information/media not present in repository).
+Latest verified run: 36 Python tests passed; 23 server/API tests passed; 13 frontend tests passed; the isolated PostgreSQL integration test passed after applying both migrations to `makesense_test`. The deterministic evaluation passed 19/19 applicable cases out of 22 total (3 live integration-outage cases are not evaluated by that offline runner) with 100% expected-intent routing and 6.097 ms mean in-process graph latency. The separate offline smoke check passed all 30 company-year pairs across ten companies.
 
-## Gaps before a production-grade research product
+Writer/Reviewer outcomes in pytest use mocked Python functions; the API tests explicitly set `MAKESENSE_AI_DRAFT=0`. The evaluation runner also forces deterministic mode. No test or live evaluation called Gemini or a financial API, and no live Gemini quality result is claimed.
 
-Live or licensed financial data with source timestamps; reliable source citation and conflict policy; natural-language/ambiguous-company resolution; comparison graph; provider integration and bounded LLM failure tests; persistence/authentication; recorded demo video.
+### Remaining gaps
+
+- Filing facts are curated local records; the application does not refresh or re-fetch issuer documents at request time. Smoke success does not revalidate source URLs or independently audit the stored values.
+- Draft validation checks explicit citations, numbers, years, financial trend direction, instruction patterns, and selected unsupported language. It is not a general semantic entailment system; subtle unsupported qualitative statements may require a stronger rule engine or independent fact-grounding model.
+- The frontend test exercises AbortSignal propagation. The keyed component and stale-response check are inspected in source, but there is no browser-level test that changes company/year during a live request.
+- Gemini tests mock timeouts, malformed output, revisions, and review outcomes. Provider authentication, service latency, and real model grounding have not been tested live.
+- These checks establish behavior against the local dataset; they do not establish investment advice quality or current market accuracy.
