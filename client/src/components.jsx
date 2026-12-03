@@ -13,7 +13,6 @@ import {
   LoaderCircle,
   Menu,
   Settings,
-  ShieldCheck,
   X,
 } from 'lucide-react'
 import { showcaseData } from './showcaseData'
@@ -128,9 +127,6 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="sidebar-note">
-        <ShieldCheck size={17} /> Sample workspace
-      </div>
     </aside>
   )
 }
