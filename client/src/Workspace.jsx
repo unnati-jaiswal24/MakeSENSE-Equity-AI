@@ -27,7 +27,7 @@ import {
   researchService,
   stages,
 } from './researchService'
-import { requestResearchPdf } from './researchApi'
+import { getResearchCompanies, requestResearchPdf } from './researchApi'
 
 export function WorkspaceLayout() {
   return (
@@ -40,8 +40,8 @@ export function WorkspaceLayout() {
   )
 }
 
-function CompanySearch({ value, onChange, onSelect, selection }) {
-  const matches = findCompanies(value)
+function CompanySearch({ value, onChange, onSelect, selection, catalog }) {
+  const matches = findCompanies(value, catalog)
   return (
     <div className="search-block">
       <label htmlFor="company-search">
@@ -123,7 +123,7 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
   )
 }
 
-function BackendSampleReport({ symbol, financialYear }) {
+function BackendReport({ symbol, financialYear }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [pdf, setPdf] = useState(null)
@@ -159,7 +159,7 @@ function BackendSampleReport({ symbol, financialYear }) {
       <div>
         <span className="eyebrow">Backend integration</span>
         <h2 id="backend-sample-heading">One-page PDF report</h2>
-        <p>Generate an A4 report for the selected financial year using clearly labeled sample data.</p>
+        <p>{symbol === 'DEMO' ? 'Uses clearly labeled sample data.' : 'Uses audited consolidated filings for the selected financial year.'}</p>
       </div>
       <label>
         PDF theme
@@ -177,7 +177,7 @@ function BackendSampleReport({ symbol, financialYear }) {
         </select>
       </label>
       <button className="button" type="button" onClick={generatePdf} disabled={loading}>
-        {loading ? 'Generating sample PDF…' : 'Generate Report'}
+        {loading ? 'Generating PDF…' : 'Generate Report'}
       </button>
       {loading && <p role="status">Waiting for the backend research workflow…</p>}
       {error && <ErrorState>{error}</ErrorState>}
@@ -313,11 +313,9 @@ export function Dashboard({ view = 'overview' }) {
 export function Research() {
   const [params] = useSearchParams()
   const [query, setQuery] = useState('')
-  const [ticker, setTicker] = useState(
-    () =>
-      companies.find((company) => company.ticker === params.get('company'))
-        ?.ticker || '',
-  )
+  const [ticker, setTicker] = useState(() => params.get('company') || '')
+  const [filings, setFilings] = useState([])
+  const [catalogError, setCatalogError] = useState(false)
   const [year, setYear] = useState('FY 2024–25')
   const [basis, setBasis] = useState('Consolidated')
   const [competitors, setCompetitors] = useState([])
@@ -326,6 +324,24 @@ export function Research() {
   const [report, setReport] = useState(null)
   const [error, setError] = useState('')
   const progressHeading = useRef(null)
+  const catalog = [...filings, ...companies.filter(company =>
+    !filings.some(filing => filing.ticker === company.ticker)
+  )]
+  const selectedFiling = filings.find(company => company.ticker === ticker)
+  const hasFiling = Boolean(selectedFiling?.years.length)
+  const canPreview = companies.some(company => company.ticker === ticker)
+  const yearOptions = hasFiling
+    ? [...selectedFiling.years].reverse().map(end => `FY ${end - 1}–${String(end).slice(-2)}`)
+    : ['FY 2024–25', 'FY 2023–24', 'FY 2022–23']
+  const selectedYear = yearOptions.includes(year) ? year : yearOptions[0]
+
+  useEffect(() => {
+    const request = new AbortController()
+    getResearchCompanies(request.signal)
+      .then(items => { if (!request.signal.aborted) setFilings(items) })
+      .catch(() => { if (!request.signal.aborted) setCatalogError(true) })
+    return () => request.abort()
+  }, [])
 
   useEffect(() => {
     if (!run) return
@@ -358,9 +374,10 @@ export function Research() {
     <>
       <div className="eyebrow">Research workspace</div>
       <h1>{run ? 'Research workflow preview' : 'Company Research'}</h1>
-      <DemoNotice>
-        <strong>Mock mode.</strong> Financials are fictional. The Sample Manufacturing PDF checks fixture calculations before rendering. Listed-company previews run locally.
-      </DemoNotice>
+      {catalogError && <p role="status">The filing catalog could not be loaded. Local previews are available.</p>}
+      {(run || ticker === 'DEMO' || (ticker && !hasFiling && canPreview)) && (
+        <DemoNotice>Sample financial figures are illustrative.</DemoNotice>
+      )}
       {run ? (
         <section className="card form-card">
           <h2 tabIndex={-1} ref={progressHeading}>
@@ -401,11 +418,11 @@ export function Research() {
           className="card form-card"
           onSubmit={(event) => {
             event.preventDefault()
-            if (ticker === 'DEMO') return
+            if (ticker === 'DEMO' || hasFiling || !canPreview) return
             setActive(-1)
             setRun({
               ticker,
-              year,
+              year: selectedYear,
               basis,
               competitors: competitors.filter((item) => item !== ticker),
             })
@@ -413,6 +430,7 @@ export function Research() {
         >
           <h2>Set up your analysis</h2>
           <CompanySearch
+            catalog={catalog}
             value={query}
             onChange={setQuery}
             onSelect={(company) => {
@@ -429,9 +447,9 @@ export function Research() {
             >
               <option value="">Choose a company</option>
               <option value="DEMO">Sample Manufacturing</option>
-              {companies.map((company) => (
+              {catalog.map((company) => (
                 <option key={company.ticker} value={company.ticker}>
-                  {company.name} ({company.ticker})
+                  {company.name} ({company.ticker === 'NSE-INDIA' ? company.listingStatus : company.ticker})
                 </option>
               ))}
             </select>
@@ -440,15 +458,15 @@ export function Research() {
             <label>
               Financial year
               <select
-                value={year}
+                value={selectedYear}
                 onChange={(event) => setYear(event.target.value)}
               >
-                {['FY 2024–25', 'FY 2023–24', 'FY 2022–23'].map((item) => (
+                {yearOptions.map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>
             </label>
-            {ticker !== 'DEMO' && <label>
+            {ticker !== 'DEMO' && !hasFiling && canPreview && <label>
               Reporting basis
               <select
                 value={basis}
@@ -459,7 +477,7 @@ export function Research() {
               </select>
             </label>}
           </div>
-          {ticker !== 'DEMO' && <fieldset>
+          {ticker !== 'DEMO' && !hasFiling && canPreview && <fieldset>
             <legend>
               Competitors <span>(optional)</span>
             </legend>
@@ -486,16 +504,16 @@ export function Research() {
                 ))}
             </div>
           </fieldset>}
-          {ticker === 'DEMO' ? (
-            <BackendSampleReport key={year} symbol={ticker} financialYear={Number(year.slice(3, 7)) + 1} />
-          ) : (
+          {ticker === 'DEMO' || hasFiling ? (
+            <BackendReport key={ticker + selectedYear} symbol={ticker} financialYear={Number(selectedYear.slice(3, 7)) + 1} />
+          ) : canPreview ? (
             <>
               <button className="button" disabled={!ticker}>
                 Create Research Preview <ArrowRight size={17} />
               </button>
-              <p>PDF generation is available for Sample Manufacturing. Listed companies currently support a browser preview.</p>
+              <p>An audited filing-backed report is unavailable for this selection.</p>
             </>
-          )}
+          ) : ticker && <p>Verified filing coverage is unavailable for this company.</p>}
         </form>
       )}
     </>

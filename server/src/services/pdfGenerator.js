@@ -43,10 +43,13 @@ function shortenOverview(doc, value, width) {
   return words.join(' ') + '…'
 }
 
-function metric(doc, palette, x, width, label, value, detail, fill) {
+function metric(doc, palette, x, width, label, value, detail, fill, percentage = false) {
   doc.roundedRect(x, 194, width, 66, 7).fill(palette.panel)
   text(doc, palette, label, x + 11, 204, width - 20, { size: 9, fill: palette.muted })
-  text(doc, palette, amount(value), x + 11, 222, width - 20, { size: 17, fill: palette.heading, bold: true })
+  const formatted = percentage && Number.isFinite(value) ? number.format(value) + '%' : amount(value)
+  doc.font('Helvetica-Bold').fontSize(17)
+  const valueSize = Math.min(17, 17 * (width - 24) / doc.widthOfString(formatted))
+  text(doc, palette, formatted, x + 11, 222, width - 20, { size: valueSize, fill: palette.heading, bold: true })
   text(doc, palette, detail, x + 11, 244, width - 20, { size: 9, fill })
 }
 
@@ -60,8 +63,8 @@ function chart(doc, palette, periods, key, title, x, width, fill) {
   const step = ([1, 2, 2.5, 5, 10].find(value => value * magnitude >= target) || 10) * magnitude
   const floor = Math.floor(low / step)
   const ceil = Math.max(Math.ceil(high / step), floor + 1)
-  const left = x + 38
-  const plotWidth = width - 41
+  const left = x + 49
+  const plotWidth = width - 52
   const top = 365
   const bottom = 473
   const yOf = value => bottom - (value / step - floor) / (ceil - floor) * (bottom - top)
@@ -70,7 +73,7 @@ function chart(doc, palette, periods, key, title, x, width, fill) {
   for (let tick = floor; tick <= ceil; tick++) {
     const y = yOf(tick * step)
     doc.moveTo(left, y).lineTo(left + plotWidth, y).lineWidth(tick === 0 ? 0.7 : 0.4).stroke(palette.rule)
-    text(doc, palette, number.format(tick * step), x, y - 4, 34, { size: 7.5, fill: palette.muted, align: 'right' })
+    text(doc, palette, number.format(tick * step), x, y - 4, 45, { size: 7.5, fill: palette.muted, align: 'right' })
   }
 
   const group = plotWidth / periods.length
@@ -107,64 +110,106 @@ function outlookFor(metrics) {
   return ['Insufficient Data', 'The available indicators do not establish a clear trend.']
 }
 
+function lendingOutlook(metrics, assetQuality) {
+  if (!Number.isFinite(metrics.revenueGrowth) || !Number.isFinite(metrics.profitGrowth)) {
+    return ['Insufficient Data', 'Comparable income and profit trends are unavailable.']
+  }
+  if (metrics.revenueGrowth < 0 || metrics.profitGrowth < 0) {
+    return ['Caution', 'Income or profit fell. Consider the filing’s reported drivers.']
+  }
+  if (!Number.isFinite(assetQuality)) {
+    return ['Insufficient Data', 'The earnings trend is available. Consolidated asset quality remains unverified.']
+  }
+  return ['Cautiously Positive', 'Income and profit did not decline. Review asset quality alongside earnings.']
+}
+
 function render(doc, palette, report) {
   const width = doc.page.width - margin * 2
   const { periods, metrics } = report
   const [first, latest] = [periods[0], periods.at(-1)]
   const source = report.source || 'Unavailable'
   const synthetic = report.synthetic ?? /^Synthetic fixture:/i.test(source)
-  const debt = metrics.debtChange
+  const filingBacked = report.synthetic === false
+  const incomeLabel = report.incomeLabel || 'Revenue'
+  const profitLabel = report.profitLabel || 'Net profit'
+  const isBank = report.sector === 'bank'
+  const isLender = report.sector === 'nbfc'
+  const previous = periods.at(-2)
+  const comparable = !filingBacked || Boolean(previous && !latest.comparisonBreak && latest.year === previous.year + 1)
+  const borrowingsDelta = comparable && Number.isFinite(previous?.borrowings) && Number.isFinite(latest.borrowings)
+    ? latest.borrowings - previous.borrowings : null
+  const debt = filingBacked ? borrowingsDelta : metrics.debtChange
   const debtLabel = !Number.isFinite(debt) ? 'Change unavailable' : debt < 0 ? 'Decreased' : debt > 0 ? 'Increased' : 'Unchanged'
   const cardWidth = (width - 18) / 3
 
   doc.rect(0, 0, doc.page.width, doc.page.height).fill(palette.background)
   doc.rect(margin, 33, width, 2).fill(palette.blue)
   if (synthetic) text(doc, palette, 'SAMPLE DATA', margin, 46, width, { size: 9, bold: true, fill: palette.amber, align: 'right' })
-  text(doc, palette, report.company, margin, 44, width - 80, { size: 24, fill: palette.heading, bold: true })
+  text(doc, palette, report.company, margin, 44, synthetic ? width - 80 : width, { size: report.company.length > 43 ? 19 : 24, fill: palette.heading, bold: true })
   text(doc, palette, 'MakeSENSE Equity AI / Beginner equity research', margin, 78, width, { fill: palette.blue })
+
+  if (filingBacked) {
+    text(doc, palette, `Consolidated / ${fy(latest.year)} • ${report.industry}`, margin, 96, width,
+      { size: 9, fill: palette.muted })
+  }
 
   heading(doc, palette, 'Company overview', 114, width)
   text(doc, palette, shortenOverview(doc, report.overview || 'Business overview unavailable.', width), margin, 139, width)
 
   heading(doc, palette, 'Financial health', 171, width)
-  metric(doc, palette, margin, cardWidth, 'Revenue', latest.revenue, `${signed(metrics.revenueGrowth)} YoY`, metrics.revenueGrowth > 0 ? palette.green : palette.text)
-  metric(doc, palette, margin + cardWidth + 9, cardWidth, 'Net profit', latest.profit, `${signed(metrics.profitGrowth)} YoY`, metrics.profitGrowth > 0 ? palette.green : palette.text)
-  metric(doc, palette, margin + 2 * (cardWidth + 9), cardWidth, 'Total debt', latest.debt, debtLabel, debt < 0 ? palette.green : debt > 0 ? palette.amber : palette.text)
+  metric(doc, palette, margin, cardWidth, incomeLabel, latest.revenue, `${signed(metrics.revenueGrowth)} YoY`, metrics.revenueGrowth > 0 ? palette.green : palette.text)
+  metric(doc, palette, margin + cardWidth + 9, cardWidth, profitLabel, latest.profit, `${signed(metrics.profitGrowth)} YoY`, metrics.profitGrowth > 0 ? palette.green : palette.text)
+  const thirdLabel = isBank ? 'Customer deposits' : isLender ? 'Gross NPA ratio' : filingBacked ? 'Borrowings' : 'Total debt'
+  const thirdAmount = isBank ? latest.deposits : isLender ? latest.assetQuality : filingBacked ? latest.borrowings : latest.debt
+  const thirdDetail = isBank || isLender
+    ? (Number.isFinite(thirdAmount) ? fy(latest.year) : 'Consolidated figure unavailable')
+    : debtLabel
+  metric(doc, palette, margin + 2 * (cardWidth + 9), cardWidth, thirdLabel, thirdAmount, thirdDetail,
+    debt < 0 ? palette.green : debt > 0 ? palette.amber : palette.text, isLender)
 
   heading(doc, palette, 'Growth trends', 300, width)
   text(doc, palette, 'INR crore / separate scales', margin, 310, width, { size: 8.5, fill: palette.muted, align: 'right' })
   doc.roundedRect(margin, 328, width, 169, 7).fill(palette.panel)
   const inset = 10
   const chartWidth = (width - inset * 3) / 2
-  chart(doc, palette, periods, 'revenue', 'Revenue', margin + inset, chartWidth, palette.blue)
-  chart(doc, palette, periods, 'profit', 'Net profit', margin + 2 * inset + chartWidth, chartWidth, palette.green)
+  chart(doc, palette, periods, 'revenue', incomeLabel, margin + inset, chartWidth, palette.blue)
+  chart(doc, palette, periods, 'profit', profitLabel, margin + 2 * inset + chartWidth, chartWidth, palette.green)
   const revenueTrend = growth(first.revenue, latest.revenue)
   const profitTrend = growth(first.profit, latest.profit)
   const findings = []
-  if (revenueTrend > 0 && profitTrend > revenueTrend) findings.push('Profit grew faster than revenue over the period.')
-  findings.push(`Latest net profit margin: ${Number.isFinite(metrics.profitMargin) ? number.format(metrics.profitMargin) + '%' : 'Unavailable'}.`)
+  if (filingBacked) {
+    if (Number.isFinite(metrics.revenueTwoYear) && Number.isFinite(metrics.profitTwoYear)) {
+      findings.push(`${fy(first.year)} to ${fy(latest.year)}: ${signed(metrics.revenueTwoYear)} income, ${signed(metrics.profitTwoYear)} profit.`)
+    } else if (latest.year - first.year === 2) {
+      findings.push('Two-year comparison unavailable due to coverage or comparability.')
+    }
+    if (periods.some(period => period.comparabilityNote)) findings.push('See filing notes for changes affecting comparisons.')
+  } else {
+    if (revenueTrend > 0 && profitTrend > revenueTrend) findings.push('Profit grew faster than revenue over the period.')
+    findings.push(`Latest net profit margin: ${Number.isFinite(metrics.profitMargin) ? number.format(metrics.profitMargin) + '%' : 'Unavailable'}.`)
+  }
   list(doc, palette, findings, margin, 506, width)
 
   heading(doc, palette, 'Positive signs and risks', 542, width)
-  const previous = periods.at(-2)
   const priorMargin = Number.isFinite(previous?.profit) && Number.isFinite(previous?.revenue) && previous.revenue !== 0
     ? previous.profit / previous.revenue * 100
     : null
-  const marginChange = Number.isFinite(priorMargin) && Number.isFinite(metrics.profitMargin)
+  const marginChange = comparable && !isBank && !isLender && Number.isFinite(priorMargin) && Number.isFinite(metrics.profitMargin)
     ? metrics.profitMargin - priorMargin
     : null
   const signs = [
-    metrics.revenueGrowth > 0 && 'Sales: Revenue increased.',
+    metrics.revenueGrowth > 0 && `${incomeLabel} increased.`,
     marginChange > 0 && 'Profitability: Profit margin improved.',
     debt < 0 && 'Debt: Total debt decreased.',
     !(marginChange > 0) && metrics.profitGrowth > 0 && 'Earnings: Net profit increased.',
   ].filter(Boolean).slice(0, 3)
   const risks = [
     debt > 0 && 'Debt: Higher balance. Affordability unclear.',
-    metrics.revenueGrowth < 0 && 'Sales: Revenue declined.',
+    metrics.revenueGrowth < 0 && `${incomeLabel} declined.`,
     marginChange < 0 && 'Profitability: Profit margin fell.',
     metrics.profitGrowth < 0 && 'Earnings: Net profit declined.',
-    'Cash flow: No figures available.',
+    filingBacked && (isBank || isLender) && !Number.isFinite(latest.assetQuality) && 'Asset quality: Consolidated data unavailable.',
+    !filingBacked && 'Cash flow: No figures available.',
     'Valuation: No price-to-earnings data.',
   ].filter(Boolean).slice(0, 3)
   const column = (width - 10) / 2
@@ -177,7 +222,9 @@ function render(doc, palette, report) {
   list(doc, palette, risks, riskX + 10, 594, column - 20)
 
   heading(doc, palette, 'AI Investment Outlook', 655, width)
-  const [classification, explanation] = outlookFor(metrics)
+  const [classification, explanation] = isBank || isLender
+    ? lendingOutlook(metrics, latest.assetQuality)
+    : outlookFor({ ...metrics, debtChange: debt })
   doc.roundedRect(margin, 679, width, 48, 7).fill(palette.panel)
   text(doc, palette, classification, margin + 10, 686, width - 20, { size: 13, bold: true, fill: classification === 'Caution' ? palette.amber : classification === 'Cautiously Positive' ? palette.green : palette.heading })
   text(doc, palette, 'Rules-based assessment', margin + 10, 689, width - 20, { size: 8.5, align: 'right', fill: palette.muted })
@@ -185,20 +232,30 @@ function render(doc, palette, report) {
 
   heading(doc, palette, 'What the numbers tell us', 730, width)
   const trends = [
-    ['revenue', metrics.revenueGrowth],
-    ['net profit', metrics.profitGrowth],
-    ['debt', debt],
+    [incomeLabel.toLowerCase(), metrics.revenueGrowth],
+    [profitLabel.toLowerCase(), metrics.profitGrowth],
+    ...(!filingBacked ? [['debt', debt]] : []),
   ].map(([label, value]) => Number.isFinite(value)
     ? label + (value > 0 ? ' rose' : value < 0 ? ' fell' : ' held steady')
     : label + ' trend is unavailable')
   const takeaway = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(trends)
-    const approvedTakeaway = report.aiNarrative?.takeaway?.trim()
+  const approvedTakeaway = report.aiNarrative?.takeaway?.trim()
   const summary = approvedTakeaway
     ? `AI-written takeaway: ${approvedTakeaway}`
     : `Compared with the previous year, ${takeaway}. Valuation remains unknown.`
 
   text(doc, palette, summary, margin, 752, width)
-
+  if (filingBacked) {
+    const filing = latest.facts.revenue
+    const citation = `Filing: ${fy(latest.year)} audited consolidated results`
+    text(doc, palette, citation, margin, 810, width, { size: 8.5, fill: palette.blue })
+    doc.link(margin, 809, 220, 12, filing.sourceUrl)
+    if (first !== latest && first.facts?.revenue?.sourceUrl && first.facts.revenue.sourceUrl !== filing.sourceUrl) {
+      text(doc, palette, `Earlier filing: ${fy(first.year)}`, margin + 250, 810, width - 250,
+        { size: 8.5, fill: palette.blue })
+      doc.link(margin + 250, 809, 130, 12, first.facts.revenue.sourceUrl)
+    }
+  }
 }
 
 module.exports = function pdfGenerator(report, theme = 'dark') {

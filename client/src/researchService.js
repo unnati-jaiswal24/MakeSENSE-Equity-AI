@@ -64,11 +64,11 @@ export const stages = [
   'Report Generation',
 ]
 
-export function findCompanies(query) {
+export function findCompanies(query, catalog = companies) {
   const term = query.trim().toLowerCase()
-  return companies.filter((company) =>
+  return catalog.filter((company) =>
     [company.name, company.ticker, company.bse].some((value) =>
-      value.toLowerCase().includes(term),
+      value?.toLowerCase().includes(term),
     ),
   )
 }

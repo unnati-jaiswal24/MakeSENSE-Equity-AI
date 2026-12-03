@@ -42,3 +42,9 @@ export async function requestResearchPdf({ symbol, query = '', financialYear, th
 
   return { blob, filename: safeFilename }
 }
+
+export async function getResearchCompanies(signal) {
+  const response = await fetch(endpoint + '/companies', { signal })
+  if (!response.ok) throw new Error(await readError(response))
+  return response.json()
+}
