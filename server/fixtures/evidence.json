@@ -1,0 +1,46 @@
+{
+  "company_symbol": "DEMO",
+  "company_name": "Sample Manufacturing",
+  "dataset_type": "synthetic",
+  "sources": [
+    {
+      "id": "sample-financials",
+      "path": "server/fixtures/companyFinancialData.json",
+      "type": "local_json"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "business_overview",
+      "source_id": "sample-financials",
+      "locator": "overview",
+      "excerpt": "Sample Manufacturing makes and sells industrial products. It earns revenue by selling those products and keeps what is left after expenses and taxes as net profit."
+    },
+    {
+      "id": "financials_fy2024",
+      "source_id": "sample-financials",
+      "locator": "periods entry with year 2024",
+      "financial_year": 2024,
+      "currency": "INR",
+      "unit": "crore",
+      "facts": {
+        "revenue": 100,
+        "net_profit": 10,
+        "total_debt": 30
+      }
+    },
+    {
+      "id": "financials_fy2025",
+      "source_id": "sample-financials",
+      "locator": "periods entry with year 2025",
+      "financial_year": 2025,
+      "currency": "INR",
+      "unit": "crore",
+      "facts": {
+        "revenue": 120,
+        "net_profit": 18,
+        "total_debt": 32
+      }
+    }
+  ]
+}

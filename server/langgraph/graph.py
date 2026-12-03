@@ -9,9 +9,14 @@ from typing import Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 FIXTURE_PATH = Path(__file__).resolve().parents[1] / "fixtures" / "companyFinancialData.json"
+EVIDENCE_PATH = FIXTURE_PATH.with_name("evidence.json")
+import os
 
 
 class ResearchState(TypedDict, total=False):
+    draft: dict[str, Any]
+    review: dict[str, Any]
+    revision_count: int
     symbol: str
     query: str
     financial_year: int | None
@@ -20,8 +25,11 @@ class ResearchState(TypedDict, total=False):
     report: dict[str, Any]
     status: str
     error: str
+    draft: dict[str, Any]
+    review: dict[str, Any]
     findings: list[str]
     execution_log: list[dict[str, str]]
+    evidence: list[dict[str, Any]]
 
 
 def _record(state: ResearchState, node: str, outcome: str) -> list[dict[str, str]]:
@@ -141,6 +149,119 @@ def verify_report(state: ResearchState) -> ResearchState:
         return {"status": "error", "findings": findings, "error": "Verification blocked the report.", "execution_log": _record(state, "verify_report", "blocked")}
     return {"status": "success", "findings": [], "execution_log": _record(state, "verify_report", "passed")}
 
+def load_report_evidence(state: ResearchState) -> ResearchState:
+    pack = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
+    report = state["report"]
+
+    if pack["company_symbol"] != report["symbol"]:
+        return {"evidence": []}
+
+    # Use the same two years as the year-over-year calculation.
+    comparison_years = {
+        period["year"] for period in report["periods"][-2:]
+    }
+
+    evidence = [
+        item
+        for item in pack["evidence"]
+        if "financial_year" not in item
+        or item["financial_year"] in comparison_years
+    ]
+
+    return {
+        "evidence": evidence,
+        "execution_log": _record(
+            state, "load_report_evidence", f"loaded_{len(evidence)}_items"
+        ),
+    }
+
+def draft_report(state: ResearchState) -> ResearchState:
+    if os.getenv("MAKESENSE_AI_DRAFT") != "1":
+        return {}
+
+    from google.genai.errors import APIError
+    from llm_writer import write_draft
+
+    report = state["report"]
+    evidence = state.get("evidence", [])
+    required_years = {period["year"] for period in report["periods"][-2:]}
+    available_years = {item.get("financial_year") for item in evidence}
+
+    if not required_years.issubset(available_years):
+        return {
+            "status": "error",
+            "error": "Evidence is missing for one or both comparison years.",
+        }
+
+    review = state.get("review", {})
+    revision = None
+    if review.get("verdict") == "revise":
+        revision = {
+            "previous_draft": state["draft"],
+            "issues": review["issues"],
+        }
+
+    try:
+        draft = write_draft(evidence, report["metrics"], revision=revision)
+    except (APIError, ValueError):
+        return {
+            "status": "error",
+            "error": "The AI Writer could not produce a usable draft.",
+        }
+
+    return {
+        "draft": draft,
+        "revision_count": state.get("revision_count", 0)
+        + int(revision is not None),
+        "execution_log": _record(
+            state, "draft_report",
+            "revised" if revision is not None else "completed",
+        ),
+    }
+
+
+def review_report(state: ResearchState) -> ResearchState:
+    draft = state.get("draft")
+    if state.get("status") != "success" or not draft:
+        return {}
+
+    from google.genai.errors import APIError
+    from llm_reviewer import review_draft
+
+    try:
+        review = review_draft(
+            draft, state["evidence"], state["report"]["metrics"]
+        )
+    except (APIError, ValueError):
+        return {
+            "status": "error",
+            "error": "The AI Reviewer could not check the draft.",
+        }
+
+    update = {
+        "review": review,
+        "execution_log": _record(state, "review_report", review["verdict"]),
+    }
+
+    if review["verdict"] == "pass":
+        update["report"] = {
+            **state["report"],
+            "aiNarrative": {
+                "takeaway": draft["takeaway"],
+                "evidenceIds": draft["evidence_ids"],
+            },
+        }
+
+    if review["verdict"] == "revise" and state.get("revision_count", 0) >= 1:
+        update.update(
+            status="error",
+            error="The draft still needs revision after one attempt.",
+            findings=review["issues"],
+        )
+
+    return update
+
+
 
 def route_after_validation(state: ResearchState) -> Literal["classify_intent", "terminal"]:
     return "terminal" if state.get("status") == "error" else "classify_intent"
@@ -165,14 +286,39 @@ def build_graph():
     graph.add_node("retrieve_company", retrieve_company)
     graph.add_node("calculate_metrics", calculate_metrics)
     graph.add_node("verify_report", verify_report)
+    graph.add_node("load_report_evidence", load_report_evidence)
+    graph.add_node("draft_report", draft_report)
     graph.add_edge(START, "validate_input")
+    graph.add_node("review_report", review_report)
     graph.add_conditional_edges("validate_input", route_after_validation)
     graph.add_conditional_edges("classify_intent", route_after_intent)
     graph.add_conditional_edges("retrieve_company", route_after_retrieval)
     graph.add_conditional_edges("calculate_metrics", route_after_calculation)
-    graph.add_edge("verify_report", END)
+    graph.add_conditional_edges(
+    "verify_report",
+    lambda state: "load_report_evidence"
+    if state.get("status") == "success"
+    else "terminal",
+    {
+        "load_report_evidence": "load_report_evidence",
+        "terminal": "terminal",
+    },
+)
+    graph.add_edge("draft_report", "review_report")
+    graph.add_conditional_edges(
+        "review_report",
+        lambda state: "revise"
+        if (
+            state.get("status") == "success"
+            and state.get("review", {}).get("verdict") == "revise"
+            and state.get("revision_count", 0) == 0
+        )
+        else "finish",
+        {"revise": "draft_report", "finish": END},
+    )
     graph.add_node("terminal", lambda _state: {})
-    graph.add_edge("terminal", END)
+    graph.add_edge("load_report_evidence", "draft_report")
+    graph.add_edge("draft_report", END)
     return graph.compile()
 
 
