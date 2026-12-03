@@ -22,3 +22,12 @@ coverage/
 
 
 /.env
+
+/.env
+/server/.env
+/server/.agents/
+/server/.claude/
+/server/.windsurf/
+/server/skills-lock.json
+/server/generated/prisma/
+/MakeSENSE-Equity-AI.zip

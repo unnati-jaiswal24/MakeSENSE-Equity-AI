@@ -661,6 +661,35 @@ section[id] {
   gap: 1rem;
   margin: 1.25rem 0;
 }
+.auth-form {
+  width: min(100%, 520px);
+  margin: 1.5rem auto 0;
+}
+.auth-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.auth-form input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.65rem 0.75rem;
+}
+.auth-form .button { justify-self: stretch; }
+.auth-switch,
+.auth-sample-link { text-align: center; font-size: 0.9rem; }
+.auth-switch a,
+.auth-sample-link a { color: var(--accent-muted); font-weight: 700; text-decoration: underline; }
+.account-card { padding: 1.25rem; display: grid; justify-items: start; gap: 0.85rem; }
+.saved-pdf-viewer { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.saved-pdf-viewer .button { justify-self: start; }
+.saved-pdf-viewer iframe { width: 100%; min-height: 75vh; border: 1px solid var(--line); border-radius: 12px; background: var(--off-white); }
+.public-sample { max-width: 860px; }
 .form-card > .button {
   justify-self: start;
 }

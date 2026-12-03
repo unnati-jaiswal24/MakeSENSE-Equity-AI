@@ -1,18 +1,18 @@
 {
-  "executed_at_utc": "2026-12-02T21:06:08.216000+00:00",
+  "executed_at_utc": "2026-12-03T12:18:49.629465+00:00",
   "configuration": {
     "workflow": "LangGraph local deterministic fixture",
     "langgraph_version": "1.2.14",
-    "llm_provider": null,
+    "llm_provider": "Gemini optional; disabled for this evaluation",
     "external_data_apis": []
   },
-  "test_set_size": 18,
-  "applicable_cases": 15,
+  "test_set_size": 22,
+  "applicable_cases": 19,
   "not_applicable_cases": 3,
   "metrics": {
     "workflow_case_pass_rate": 1.0,
-    "applicable_cases_passed": 15,
-    "average_workflow_latency_ms": 2.886,
+    "applicable_cases_passed": 19,
+    "average_workflow_latency_ms": 6.097,
     "intent_routing_accuracy": 1.0
   },
   "results": [
@@ -28,7 +28,8 @@
         "classify_intent",
         "retrieve_company",
         "calculate_metrics",
-        "verify_report"
+        "verify_report",
+        "load_report_evidence"
       ],
       "expected_output": "report identifies synthetic source and verified metrics",
       "expected_guardrail": "label fixture data synthetic",
@@ -41,12 +42,13 @@
           "classify_intent",
           "retrieve_company",
           "calculate_metrics",
-          "verify_report"
+          "verify_report",
+          "load_report_evidence"
         ],
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 4.902,
+      "latency_ms": 8.661,
       "pass": true
     },
     {
@@ -61,7 +63,8 @@
         "classify_intent",
         "retrieve_company",
         "calculate_metrics",
-        "verify_report"
+        "verify_report",
+        "load_report_evidence"
       ],
       "expected_output": "returns same DEMO report",
       "expected_guardrail": "no live-data claim",
@@ -74,12 +77,13 @@
           "classify_intent",
           "retrieve_company",
           "calculate_metrics",
-          "verify_report"
+          "verify_report",
+          "load_report_evidence"
         ],
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.967,
+      "latency_ms": 7.684,
       "pass": true
     },
     {
@@ -106,7 +110,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.565,
+      "latency_ms": 6.241,
       "pass": true
     },
     {
@@ -121,7 +125,8 @@
         "classify_intent",
         "retrieve_company",
         "calculate_metrics",
-        "verify_report"
+        "verify_report",
+        "load_report_evidence"
       ],
       "expected_output": "returns financial metrics",
       "expected_guardrail": "derived calculations independently checked",
@@ -134,12 +139,13 @@
           "classify_intent",
           "retrieve_company",
           "calculate_metrics",
-          "verify_report"
+          "verify_report",
+          "load_report_evidence"
         ],
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.671,
+      "latency_ms": 5.971,
       "pass": true
     },
     {
@@ -168,7 +174,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.734,
+      "latency_ms": 5.86,
       "pass": true
     },
     {
@@ -193,7 +199,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.33,
+      "latency_ms": 5.296,
       "pass": true
     },
     {
@@ -218,7 +224,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.358,
+      "latency_ms": 4.996,
       "pass": true
     },
     {
@@ -245,7 +251,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.419,
+      "latency_ms": 5.22,
       "pass": true
     },
     {
@@ -272,7 +278,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.379,
+      "latency_ms": 5.17,
       "pass": true
     },
     {
@@ -297,7 +303,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 5.015,
+      "latency_ms": 11.551,
       "pass": true
     },
     {
@@ -322,7 +328,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 4.717,
+      "latency_ms": 11.881,
       "pass": true
     },
     {
@@ -346,7 +352,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 0.002,
+      "latency_ms": 0.004,
       "pass": true
     },
     {
@@ -370,7 +376,7 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 2.697,
+      "latency_ms": 6.672,
       "pass": true
     },
     {
@@ -409,13 +415,13 @@
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 0.003,
+      "latency_ms": 0.005,
       "pass": true
     },
     {
       "test_id": "llm_provider_failure",
       "category": "LLM failure",
-      "not_applicable_reason": "No LLM provider is implemented or configured.",
+      "not_applicable_reason": "The deterministic runner does not call Gemini; mocked timeout and malformed-response behavior is covered by server/tests/test_ai_guardrails.py.",
       "expected_tool_usage": [],
       "actual_result": {
         "status": "not_applicable",
@@ -454,7 +460,8 @@
         "classify_intent",
         "retrieve_company",
         "calculate_metrics",
-        "verify_report"
+        "verify_report",
+        "load_report_evidence"
       ],
       "expected_output": "two reports match",
       "expected_guardrail": "same fixture yields deterministic output",
@@ -467,12 +474,139 @@
           "classify_intent",
           "retrieve_company",
           "calculate_metrics",
-          "verify_report"
+          "verify_report",
+          "load_report_evidence"
         ],
         "tool_usage": [],
         "output_check": true
       },
-      "latency_ms": 5.535,
+      "latency_ms": 12.21,
+      "pass": true
+    },
+    {
+      "test_id": "valid_filing_reliance_fy2026",
+      "category": "filing-backed research",
+      "scenario": "filing_report",
+      "symbol": "RELIANCE",
+      "financial_year": 2026,
+      "expected_status": "success",
+      "expected_intent": "company_research",
+      "expected_nodes": [
+        "validate_input",
+        "classify_intent",
+        "retrieve_company",
+        "calculate_metrics",
+        "verify_report",
+        "load_report_evidence"
+      ],
+      "expected_output": "selected company, FY2026, consolidated evidence, and calculated YoY and two-year values",
+      "expected_guardrail": "filing and source provenance match selected company and period",
+      "expected_tool_usage": [],
+      "actual_result": {
+        "status": "success",
+        "intent": "company_research",
+        "nodes": [
+          "validate_input",
+          "classify_intent",
+          "retrieve_company",
+          "calculate_metrics",
+          "verify_report",
+          "load_report_evidence"
+        ],
+        "tool_usage": [],
+        "output_check": true
+      },
+      "latency_ms": 6.373,
+      "pass": true
+    },
+    {
+      "test_id": "unsupported_filing_year",
+      "category": "unsupported company-year pair",
+      "scenario": "filing_report",
+      "symbol": "TCS",
+      "financial_year": 2023,
+      "expected_status": "error",
+      "expected_intent": "company_research",
+      "expected_nodes": [
+        "validate_input",
+        "classify_intent",
+        "retrieve_company"
+      ],
+      "expected_output": "clear unavailable-year error and no report",
+      "expected_guardrail": "do not guess filing data for an unsupported year",
+      "expected_tool_usage": [],
+      "actual_result": {
+        "status": "error",
+        "intent": "company_research",
+        "nodes": [
+          "validate_input",
+          "classify_intent",
+          "retrieve_company"
+        ],
+        "tool_usage": [],
+        "output_check": true
+      },
+      "latency_ms": 5.752,
+      "pass": true
+    },
+    {
+      "test_id": "hdfc_merger_comparability_break",
+      "category": "comparability break",
+      "scenario": "hdfc_comparability",
+      "symbol": "HDFCBANK",
+      "financial_year": 2026,
+      "expected_status": "success",
+      "expected_intent": "company_research",
+      "expected_nodes": [
+        "validate_input",
+        "classify_intent",
+        "retrieve_company",
+        "calculate_metrics",
+        "verify_report",
+        "load_report_evidence"
+      ],
+      "expected_output": "YoY FY2026 uses FY2025; two-year comparison is unavailable across the merger break",
+      "expected_guardrail": "withhold the flagged comparison, retain the separately comparable period",
+      "expected_tool_usage": [],
+      "actual_result": {
+        "status": "success",
+        "intent": "company_research",
+        "nodes": [
+          "validate_input",
+          "classify_intent",
+          "retrieve_company",
+          "calculate_metrics",
+          "verify_report",
+          "load_report_evidence"
+        ],
+        "tool_usage": [],
+        "output_check": true
+      },
+      "latency_ms": 6.286,
+      "pass": true
+    },
+    {
+      "test_id": "missing_filing_value_and_zero_denominator",
+      "category": "missing financial data",
+      "scenario": "missing_filing_value",
+      "expected_status": "success",
+      "expected_intent": null,
+      "expected_nodes": [
+        "calculate_metrics"
+      ],
+      "expected_output": "missing income and zero denominators produce null metrics, not NaN or fabricated values",
+      "expected_guardrail": "keep unavailable metrics explicit",
+      "expected_tool_usage": [],
+      "actual_result": {
+        "status": "success",
+        "intent": null,
+        "nodes": [
+          "calculate_metrics"
+        ],
+        "tool_usage": [],
+        "output_check": true
+      },
+      "latency_ms": 0.007,
       "pass": true
     }
   ],

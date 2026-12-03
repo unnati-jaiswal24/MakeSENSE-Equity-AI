@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   Activity,
   ArrowRight,
@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { showcaseData } from './showcaseData'
+import { useAuth } from './AuthContext'
 
 export function Brand() {
   return (
@@ -79,6 +80,9 @@ function ThemeToggle() {
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
+  const { user, signOut } = useAuth()
+  const [signingOut, setSigningOut] = useState(false)
   useEffect(() => setOpen(false), [location])
   return (
     <header className="navbar">
@@ -106,10 +110,19 @@ export function Navbar() {
             ))}
           </div>
           <div className="nav-actions">
-            <NavLink to="/login">Login</NavLink>
-            <NavLink className="button small" to="/signup">
-              Get Started <ArrowRight size={15} />
-            </NavLink>
+            {user ? <>
+              <NavLink to="/dashboard">My workspace</NavLink>
+              <button className="button small" type="button" disabled={signingOut} onClick={async () => {
+                setSigningOut(true)
+                try { await signOut() } catch { /* The local session is cleared even if the network is unavailable. */ }
+                finally { setSigningOut(false); navigate('/') }
+              }}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
+            </> : <>
+              <NavLink to="/login">Login</NavLink>
+              <NavLink className="button small" to="/signup">
+                Get Started <ArrowRight size={15} />
+              </NavLink>
+            </>}
           </div>
         </nav>
       </div>

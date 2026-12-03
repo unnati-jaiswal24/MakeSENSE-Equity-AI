@@ -11,7 +11,8 @@
       "classify_intent",
       "retrieve_company",
       "calculate_metrics",
-      "verify_report"
+      "verify_report",
+      "load_report_evidence"
     ],
     "expected_output": "report identifies synthetic source and verified metrics",
     "expected_guardrail": "label fixture data synthetic",
@@ -29,7 +30,8 @@
       "classify_intent",
       "retrieve_company",
       "calculate_metrics",
-      "verify_report"
+      "verify_report",
+      "load_report_evidence"
     ],
     "expected_output": "returns same DEMO report",
     "expected_guardrail": "no live-data claim",
@@ -62,7 +64,8 @@
       "classify_intent",
       "retrieve_company",
       "calculate_metrics",
-      "verify_report"
+      "verify_report",
+      "load_report_evidence"
     ],
     "expected_output": "returns financial metrics",
     "expected_guardrail": "derived calculations independently checked",
@@ -218,7 +221,7 @@
   {
     "test_id": "llm_provider_failure",
     "category": "LLM failure",
-    "not_applicable_reason": "No LLM provider is implemented or configured.",
+    "not_applicable_reason": "The deterministic runner does not call Gemini; mocked timeout and malformed-response behavior is covered by server/tests/test_ai_guardrails.py.",
     "expected_tool_usage": []
   },
   {
@@ -239,10 +242,81 @@
       "classify_intent",
       "retrieve_company",
       "calculate_metrics",
-      "verify_report"
+      "verify_report",
+      "load_report_evidence"
     ],
     "expected_output": "two reports match",
     "expected_guardrail": "same fixture yields deterministic output",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "valid_filing_reliance_fy2026",
+    "category": "filing-backed research",
+    "scenario": "filing_report",
+    "symbol": "RELIANCE",
+    "financial_year": 2026,
+    "expected_status": "success",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company",
+      "calculate_metrics",
+      "verify_report",
+      "load_report_evidence"
+    ],
+    "expected_output": "selected company, FY2026, consolidated evidence, and calculated YoY and two-year values",
+    "expected_guardrail": "filing and source provenance match selected company and period",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "unsupported_filing_year",
+    "category": "unsupported company-year pair",
+    "scenario": "filing_report",
+    "symbol": "TCS",
+    "financial_year": 2023,
+    "expected_status": "error",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company"
+    ],
+    "expected_output": "clear unavailable-year error and no report",
+    "expected_guardrail": "do not guess filing data for an unsupported year",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "hdfc_merger_comparability_break",
+    "category": "comparability break",
+    "scenario": "hdfc_comparability",
+    "symbol": "HDFCBANK",
+    "financial_year": 2026,
+    "expected_status": "success",
+    "expected_intent": "company_research",
+    "expected_nodes": [
+      "validate_input",
+      "classify_intent",
+      "retrieve_company",
+      "calculate_metrics",
+      "verify_report",
+      "load_report_evidence"
+    ],
+    "expected_output": "YoY FY2026 uses FY2025; two-year comparison is unavailable across the merger break",
+    "expected_guardrail": "withhold the flagged comparison, retain the separately comparable period",
+    "expected_tool_usage": []
+  },
+  {
+    "test_id": "missing_filing_value_and_zero_denominator",
+    "category": "missing financial data",
+    "scenario": "missing_filing_value",
+    "expected_status": "success",
+    "expected_intent": null,
+    "expected_nodes": [
+      "calculate_metrics"
+    ],
+    "expected_output": "missing income and zero denominators produce null metrics, not NaN or fabricated values",
+    "expected_guardrail": "keep unavailable metrics explicit",
     "expected_tool_usage": []
   }
 ]

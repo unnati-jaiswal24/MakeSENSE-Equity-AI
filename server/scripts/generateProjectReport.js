@@ -66,16 +66,16 @@ function table(headers, rows, widths, rowHeight = 31) {
 function footer() {
   doc.moveTo(x, 780).lineTo(553, 780).stroke(colors.border)
   doc.font('Helvetica').fontSize(7.5).fillColor(colors.muted)
-    .text('Academic demo - all company financial values shown by the report API are synthetic.', x, 787, { width: contentWidth })
+    .text('DEMO values are synthetic; filing-backed PDFs use the curated local filing catalog.', x, 787, { width: contentWidth })
 }
 
 header('Problem and implemented system')
 section('Problem and users', 'Indian equity research asks learners and early-stage researchers to collect company facts, compare financial periods, calculate ratios, and inspect the source behind each number. MakeSENSE demonstrates a checked report workflow. It does not provide investment advice or verified market research.')
-section('Architecture', 'React 19/Vite provides company information pages and browser-local demo previews. Express 5 exposes POST /research and launches a bounded Python process running a typed LangGraph StateGraph. Conditional edges validate input, classify supported company research, retrieve a local fixture, calculate metrics, and independently verify formulas and source identity. JavaScript document checks precede PDFKit rendering of a one-page beginner research sheet.')
+section('Architecture', 'React 19/Vite provides public company discovery, signup/login, protected research, and private history. Express 5 uses Prisma 7/PostgreSQL for users, device sessions, refresh-token hashes, report metadata and private PDF bytes. Filing-backed POST /api/research requires an active session. It launches a bounded Python LangGraph process that selects a local filing, calculates and verifies metrics, and loads evidence. Optional Gemini Writer → deterministic claim check → Reviewer runs before document/evidence validation and PDFKit rendering.')
 doc.font('Helvetica-Bold').fontSize(9).fillColor(colors.navy).text('INPUT', x, y)
-doc.font('Helvetica').fontSize(9).fillColor(colors.ink).text(' -> Validate / intent -> Read DEMO fixture -> Calculate -> Verify -> Document check -> PDF', x + 49, y, { width: 455 })
+doc.font('Helvetica').fontSize(9).fillColor(colors.ink).text(' -> Validate -> Select filing/year -> Calculate -> Verify -> Optional Writer/Reviewer -> Check -> PDF', x + 49, y, { width: 455 })
 y += 18
-section('Scope and tools', 'The only report dataset is server/fixtures/companyFinancialData.json and contains one synthetic DEMO company. Tools are the fixture reader, financial metric calculator, metric/source verifier, document validator, and PDFKit renderer. There is no LLM, external data API, database, comparison workflow, or checkpoint store. Local previews remain separate; the workspace has an explicit action for requesting this backend sample PDF.', { gap: 5 })
+section('Scope and tools', 'The backend uses a curated filing catalog for ten companies plus a public synthetic DEMO fixture, which is not persisted. Tools include the catalog/provenance validator, financial metric calculator, verifier, matched-evidence loader, optional Gemini Writer/Reviewer, document validator, and PDFKit renderer. Filings are not refreshed at request time; no live market API is configured.', { gap: 5 })
 card('Applicable cases', `${results.applicable_cases}/${results.test_set_size - results.not_applicable_cases}`, 'all executable evaluation cases', x)
 card('Case pass rate', `${(results.metrics.workflow_case_pass_rate * 100).toFixed(0)}%`, 'deterministic local checks', x + 176)
 card('Intent routing', `${(results.metrics.intent_routing_accuracy * 100).toFixed(0)}%`, 'expected-intent cases', x + 352)
@@ -83,15 +83,15 @@ footer()
 
 doc.addPage(); page = 2; header('Guardrails and measured evaluation')
 section('Input and execution controls', 'Express caps JSON at 8 KiB and validates request types. The graph checks symbol characters and input lengths. Unsupported advice and comparison requests end before retrieval. LangGraph has a 20-step recursion limit; the Express subprocess is limited to 8 seconds and 1 MiB of output. The graph is acyclic and uses no retry loop.')
-section('Financial and output controls', 'Unknown companies and malformed periods stop processing. Calculations are derived only from the synthetic fixture; zero denominators produce unavailable (null) values. A separate verifier recomputes revenue growth, profit growth, profit margin, debt change, debt change percentage and debt/equity, and checks source identity. A JavaScript document check runs before one-page PDF output. The report labels values fictional and states that no LLM interpretation was performed. No live timestamp or external-source conflict resolver exists.')
+section('Financial and output controls', 'Each filing fact is checked for company, fiscal year, consolidated basis, INR, source locator, and normalized value. YoY and two-year metrics are distinct; flagged comparability breaks and zero denominators remain unavailable. AI drafts must cite same-company periods and pass explicit figure, year, trend, and citation checks plus a Reviewer; one revision is allowed. AI errors fail closed. With Gemini disabled, the deterministic report remains available. The document check blocks malformed or cross-company AI citations before PDF rendering.')
 table(['Metric', 'Method', 'Observed'], [
   ['Workflow case pass', 'Passing / applicable cases', `${results.metrics.applicable_cases_passed}/${results.applicable_cases} = ${(results.metrics.workflow_case_pass_rate * 100).toFixed(1)}%`],
   ['Intent routing', 'Correct expected intents / cases with an expected intent', `${(results.metrics.intent_routing_accuracy * 100).toFixed(1)}%`],
   ['Mean graph latency', 'In-process deterministic run duration', `${results.metrics.average_workflow_latency_ms} ms`],
-  ['API / LLM / tool failure recovery', 'Not measured; integrations absent', 'N/A'],
+  ['Auth/report persistence', 'Loopback PostgreSQL makesense_test', 'Passed'],
 ], [127, 258, 126], 34)
 y += 12
-section('Test set and method', 'The reproducible JSON dataset has 16 scenarios: valid research, calculation, unknown company, empty/malformed/oversized inputs, unsupported advice and comparison, missing financial data, conflicting source label, external API failure, LLM failure, external tool failure, and repeated-query consistency. Thirteen cases execute against the implementation; the three integration outage cases are N/A because those integrations are absent. Python node/graph tests and Express endpoint tests use the local fixture. Nine frontend tests cover the API service, company search, and local-preview labeling/persistence. The test runs completed 14 Python, 5 API and 9 frontend tests successfully.', { gap: 5 })
+section('Test set and method', 'The deterministic JSON evaluation has 22 cases: 19 applicable workflow/filing/calculation cases. Live provider and outage behavior is not run by that offline runner. Pytest mocks Writer/Reviewer timeouts, malformed responses, fabricated numbers, missing citations, mixed-company evidence, and prompt injection. API tests exercise validation and safe failures. The isolated PostgreSQL integration run applies migrations to makesense_test and checks auth, rotation/reuse, report persistence, and cross-user denial. The offline smoke test checks all 30 company-year pairs. Latest runs passed 36 Python, 23 API, and 13 frontend tests; no Gemini key or live financial API is used.', { gap: 5 })
 section('Interpretation', `Run recorded ${results.executed_at_utc}. Mean latency is graph-only; it excludes subprocess startup, network transport, and PDF rendering. The 100% case result is not a claim of real-world financial accuracy, answer groundedness, or LLM performance. Raw per-case output is preserved in server/evaluation/evaluation_results.json.`, { size: 8.8, color: colors.muted, gap: 0 })
 footer()
 
@@ -104,8 +104,8 @@ table(['Team member', 'Responsibilities recorded in project README'], [
   ['Prachi Chaurasiya', 'Verification, report generation and frontend'],
 ], [160, 351], 38)
 y += 24
-section('Limitations', 'Only one fictional DEMO fixture can produce a backend report. The company directory and homepage showcase are illustrative and do not use the report API. The frontend stores previews locally. The workflow has keyword intent rules and no natural-language company resolution, LLM, live prices, filing retrieval, external company data, or source timestamps. No demo video is present; a truthful recording script is provided separately.')
-section('Next steps for a real research product', 'Connect a licensed, timestamped financial data source and show its provenance. Integrate the React report flow with the backend, then test source conflicts, freshness, API outages, and missing filings using controlled fixtures. Add LLM interpretation only after retrieved facts and calculations are independently validated. Re-run the evaluation and report measured results after each integration.')
+section('Limitations', 'The filing catalog is curated and static, not live retrieval. Gemini is optional; no live model evaluation has been run. Local draft checks cover explicit numbers, years, trends, citations, and selected unsupported wording but do not prove every qualitative claim semantically. The classifier uses conservative keyword rules. Refresh rate limits are per process; PDF retention quotas and a UI for revoking other device sessions are not implemented.')
+section('Next steps for a real research product', 'Automate filing refresh with human audit and source freshness checks. Add browser-level request-race tests and stronger semantic claim grounding before relying on model-written summaries. Run live Gemini evaluation only with an approved test credential and publish those results separately from mocked tests.')
 section('Safety statement', 'MakeSENSE Equity AI is an academic research demo. It is not a recommendation to buy, sell, or hold any security, and its synthetic sample values must not be used to make financial decisions.', { color: colors.muted, gap: 0 })
 footer()
 doc.end()

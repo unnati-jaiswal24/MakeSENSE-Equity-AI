@@ -1,10 +1,21 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Landing from './Landing'
-import { About, ExploreCompanies, HowItWorks, Signup } from './PublicPages'
-import { Dashboard, Research, WorkspaceLayout } from './Workspace'
+import { About, ExploreCompanies, HowItWorks, Login, Signup } from './PublicPages'
+import { Dashboard, Research, SampleResearch, WorkspaceLayout } from './Workspace'
 import Report from './Report'
-import { ButtonLink, EmptyState, Navbar } from './components'
+import { ButtonLink, EmptyState, LoadingSkeleton, Navbar } from './components'
+import { useAuth } from './AuthContext'
+
+function RequireAuth({ children }) {
+  const { user, ready } = useAuth()
+  const location = useLocation()
+  if (!ready) return <div className="wrap section"><LoadingSkeleton /></div>
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
+  }
+  return children
+}
 
 export default function App() {
   const { pathname, hash, search } = useLocation()
@@ -25,7 +36,9 @@ export default function App() {
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/about" element={<About />} />
           <Route path="/signup" element={<Signup />} />
-          <Route element={<WorkspaceLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/sample" element={<SampleResearch />} />
+          <Route element={<RequireAuth><WorkspaceLayout /></RequireAuth>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route
               path="/dashboard/recent"
@@ -42,16 +55,6 @@ export default function App() {
             <Route path="/research" element={<Research key={search} />} />
             <Route path="/reports/:id" element={<Report key={pathname} />} />
           </Route>
-          <Route
-            path="/login"
-            element={
-              <div className="wrap section">
-                <EmptyState title="Sign-in is unavailable in the sample workspace">
-                  <ButtonLink to="/dashboard">Open research workspace</ButtonLink>
-                </EmptyState>
-              </div>
-            }
-          />
           <Route
             path="*"
             element={

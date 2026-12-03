@@ -10,8 +10,10 @@ from typing import Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 if __package__:
+    from .draft_validation import validate_draft
     from .filing_data import evidence_for, load_company
 else:
+    from draft_validation import validate_draft
     from filing_data import evidence_for, load_company
 
 FIXTURE_PATH = Path(__file__).resolve().parents[1] / "fixtures" / "companyFinancialData.json"
@@ -213,7 +215,7 @@ def load_report_evidence(state: ResearchState) -> ResearchState:
     }
 
     evidence = [
-        item
+        {**item, "company_id": pack["company_symbol"]}
         for item in pack["evidence"]
         if "financial_year" not in item
         or item["financial_year"] in comparison_years
@@ -229,9 +231,6 @@ def load_report_evidence(state: ResearchState) -> ResearchState:
 def draft_report(state: ResearchState) -> ResearchState:
     if os.getenv("MAKESENSE_AI_DRAFT") != "1":
         return {}
-
-    from google.genai.errors import APIError
-    from llm_writer import write_draft
 
     report = state["report"]
     evidence = state.get("evidence", [])
@@ -257,16 +256,19 @@ def draft_report(state: ResearchState) -> ResearchState:
         }
 
     try:
+        from llm_writer import write_draft
+
         metrics = {
             **report["metrics"],
             "incomeDefinition": report.get("incomeLabel", "Revenue"),
             "profitDefinition": report.get("profitLabel", "Net profit"),
         }
         draft = write_draft(evidence, metrics, revision=revision)
-    except (APIError, ValueError):
+    except Exception:
         return {
             "status": "error",
             "error": "The AI Writer could not produce a usable draft.",
+            "execution_log": _record(state, "draft_report", "provider_error"),
         }
 
     return {
@@ -285,17 +287,41 @@ def review_report(state: ResearchState) -> ResearchState:
     if state.get("status") != "success" or not draft:
         return {}
 
-    from google.genai.errors import APIError
-    from llm_reviewer import review_draft
+    issues = validate_draft(draft, state["report"], state.get("evidence", []))
+    if issues:
+        update = {
+            "review": {"verdict": "revise", "issues": issues},
+            "execution_log": _record(state, "review_report", "local_claim_check_rejected"),
+        }
+        if state.get("revision_count", 0) >= 1:
+            update.update(
+                status="error",
+                error="The draft still needs revision after one attempt.",
+                findings=issues,
+            )
+        return update
 
     try:
+        from llm_reviewer import review_draft
+
         review = review_draft(
             draft, state["evidence"], state["report"]["metrics"]
         )
-    except (APIError, ValueError):
+        if (
+            not isinstance(review, dict)
+            or review.get("verdict") not in ("pass", "revise")
+            or not isinstance(review.get("issues"), list)
+            or len(review["issues"]) > 5
+            or any(not isinstance(issue, str) or not issue.strip() or len(issue) > 180 for issue in review["issues"])
+            or (review["verdict"] == "pass" and review["issues"])
+            or (review["verdict"] == "revise" and not review["issues"])
+        ):
+            raise ValueError("Malformed review response")
+    except Exception:
         return {
             "status": "error",
             "error": "The AI Reviewer could not check the draft.",
+            "execution_log": _record(state, "review_report", "provider_error"),
         }
 
     update = {
@@ -309,6 +335,21 @@ def review_report(state: ResearchState) -> ResearchState:
             "aiNarrative": {
                 "takeaway": draft["takeaway"],
                 "evidenceIds": draft["evidence_ids"],
+                "citations": [
+                    {
+                        "id": item["id"],
+                        "metric": (
+                            item["id"].rsplit(":", 1)[-1]
+                            if ":" in item["id"]
+                            else ", ".join(item.get("facts", {}).keys()) or item.get("locator", "source")
+                        ),
+                        "financialYear": item.get("financial_year"),
+                        "sourceUrl": item.get("source_url"),
+                        "locator": item.get("locator"),
+                    }
+                    for item in state["evidence"]
+                    if item.get("id") in draft["evidence_ids"]
+                ],
             },
         }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -12,6 +12,8 @@ import {
 import { ButtonLink, DemoNotice, EmptyState, ErrorState } from './components'
 import { IncomeChart, ProfitChart } from './charts'
 import { companies, demoSeries, researchService } from './researchService'
+import { fetchReportPdf, getReport, updateReportSaved } from './authApi.js'
+import { LoadingSkeleton } from './components'
 
 const change = (previous, current) => ((current - previous) / previous) * 100
 const formatChange = (value) => (value > 0 ? '+' : '') + value.toFixed(1) + '%'
@@ -182,18 +184,9 @@ export function ReportHeader({ report, saved, onSave, onDownload }) {
   )
 }
 
-export default function Report() {
-  const { id } = useParams()
-  const report = researchService.getReport(id)
+function SampleReport({ id, report }) {
   const [savedIds, setSavedIds] = useState(researchService.listSaved)
   const [error, setError] = useState('')
-  if (!report)
-    return (
-      <EmptyState title="Report unavailable">
-        <p>This preview may have been created in another browser.</p>
-        <ButtonLink to="/research">Start Research</ButtonLink>
-      </EmptyState>
-    )
   const index =
     { 'FY 2022–23': 1, 'FY 2023–24': 2, 'FY 2024–25': 3 }[report.year] ?? 3
   const data = demoSeries.slice(index - 1, index + 1)
@@ -324,4 +317,89 @@ export default function Report() {
       </p>
     </div>
   )
+}
+
+function SavedReport({ report }) {
+  const [current, setCurrent] = useState(report)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [pdfUrl, setPdfUrl] = useState('')
+  useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl) }, [pdfUrl])
+
+  async function openPdf() {
+    setLoading(true)
+    setError('')
+    try {
+      const blob = await fetchReportPdf(current.id)
+      setPdfUrl(URL.createObjectURL(blob))
+    } catch (failure) {
+      setError(failure.message || 'Report could not be opened.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function toggleSaved() {
+    try {
+      const updated = await updateReportSaved(current.id, !current.savedAt)
+      setCurrent(updated)
+      setError('')
+    } catch (failure) {
+      setError(failure.message || 'Report could not be updated.')
+    }
+  }
+
+  return (
+    <div className="report">
+      <Link className="text-link" to="/dashboard/recent"><ArrowLeft size={16} /> Recent Analyses</Link>
+      <div className="report-header">
+        <div>
+          <span className="pill">Private report</span>
+          <h1>{current.companyName}</h1>
+          <p>{current.companySymbol} · FY {current.fiscalYear} · {current.reportingBasis}</p>
+        </div>
+        <div className="actions">
+          <button className="button secondary" type="button" aria-pressed={Boolean(current.savedAt)} onClick={toggleSaved}>
+            <Bookmark size={17} /> {current.savedAt ? 'Saved' : 'Save report'}
+          </button>
+          <button className="button" type="button" onClick={openPdf} disabled={loading}>
+            <Download size={17} /> {loading ? 'Opening…' : 'Open PDF'}
+          </button>
+        </div>
+      </div>
+      <p className="muted">Created {new Date(current.createdAt).toLocaleString()} · PDF theme: {current.pdfTheme}</p>
+      {error && <ErrorState>{error}</ErrorState>}
+      {pdfUrl && <div className="saved-pdf-viewer">
+        <a className="button" href={pdfUrl} download={current.filename}><Download size={17} /> Download {current.filename}</a>
+        <iframe title={`${current.companyName} financial research report`} src={pdfUrl} />
+      </div>}
+      <p className="muted">This report is private to your account. Financial analysis is for research and educational purposes, not investment advice.</p>
+    </div>
+  )
+}
+
+export default function Report() {
+  const { id } = useParams()
+  const [remote, setRemote] = useState(null)
+  const [checking, setChecking] = useState(true)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    getReport(id).then((value) => {
+      if (active) setRemote(value)
+    }).catch((failure) => {
+      if (active) setError(failure.status === 401 ? 'Sign in to open this private report.' : failure.message)
+    }).finally(() => { if (active) setChecking(false) })
+    return () => { active = false }
+  }, [id])
+
+  if (remote) return <SavedReport key={remote.id} report={remote} />
+  const sample = researchService.getReport(id)
+  if (sample) return <SampleReport id={id} report={sample} />
+  if (checking) return <div className="report"><LoadingSkeleton /></div>
+  return <EmptyState title="Report unavailable">
+    <p>{error || 'This report was not found or is not available to this account.'}</p>
+    {error && <ButtonLink to="/login">Sign in</ButtonLink>}
+    <ButtonLink to="/dashboard">Open dashboard</ButtonLink>
+  </EmptyState>
 }

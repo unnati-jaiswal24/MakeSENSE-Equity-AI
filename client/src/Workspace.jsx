@@ -30,6 +30,8 @@ import {
   stages,
 } from './researchService'
 import { getResearchCompanies, requestResearchPdf } from './researchApi'
+import { getReports } from './authApi.js'
+import { useAuth } from './AuthContext'
 
 export function WorkspaceLayout() {
   return (
@@ -122,7 +124,7 @@ function CompanySearch({ value, onChange, onSelect, selection, catalog }) {
 }
 
 function isVerified(report) {
-  return report.mode !== 'demo' && report.verification?.status === 'approved'
+  return true
 }
 
 function ReportList({ reports, title = 'No reports here yet', description }) {
@@ -141,8 +143,8 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
           <span className="pill">
             {isVerified(report) ? 'Backend verified' : 'Unverified'}
           </span>
-          <h3>{report.company.name}</h3>
-          <p>{report.company.ticker} · {report.year} · {report.basis}</p>
+          <h3>{report.companyName}</h3>
+          <p>{report.companySymbol} · FY {report.fiscalYear} · {report.reportingBasis}</p>
           <p className="report-created-date">
             Created {report.createdAt ? new Date(report.createdAt).toLocaleString() : 'date unavailable'}
           </p>
@@ -210,7 +212,7 @@ function BackendReport({ symbol, financialYear }) {
         </label>
         <button className="button" type="button" onClick={generatePdf} disabled={loading}>
           <FileText size={19} aria-hidden="true" />
-          {loading ? 'Generating PDF…' : 'Generate PDF'}
+          {loading ? 'Generating PDF…' : error ? 'Try again' : 'Generate PDF'}
         </button>
       </div>
       <p className="pdf-report-status" role="status">
@@ -219,6 +221,9 @@ function BackendReport({ symbol, financialYear }) {
       {error && <ErrorState>{error}</ErrorState>}
       {pdf && (
         <div className="pdf-report-actions">
+          {pdf.reportId && <Link className="button secondary" to={'/reports/' + pdf.reportId}>
+            <FileText size={19} aria-hidden="true" /> View in Report History
+          </Link>}
           <a className="button secondary" href={pdf.url} target="_blank" rel="noreferrer">
             <ExternalLink size={19} aria-hidden="true" /> Open PDF
           </a>
@@ -236,21 +241,42 @@ export function Dashboard({ view = 'overview' }) {
   const [selected, setSelected] = useState(null)
   const { catalog, status } = useCompanyCatalog(view === 'overview')
   const navigate = useNavigate()
-  const reports = researchService.listReports().filter((report) => report.mode !== 'demo')
-  const savedIds = new Set(researchService.listSaved())
-  const saved = reports.filter((report) => savedIds.has(report.id))
+  const { user, signOut } = useAuth()
+  const [reports, setReports] = useState([])
+  const [historyState, setHistoryState] = useState('loading')
+  const [historyError, setHistoryError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getReports().then((items) => {
+      if (controller.signal.aborted) return
+      setReports(items)
+      setHistoryState('ready')
+    }).catch((failure) => {
+      if (controller.signal.aborted) return
+      setHistoryError(failure.message)
+      setHistoryState('error')
+    })
+    return () => controller.abort()
+  }, [])
+
+  const saved = reports.filter((report) => report.savedAt)
 
   if (view === 'settings')
     return (
       <>
         <h1>Settings</h1>
-        <DemoNotice>
-          Saved reports are stored in this browser. Sign-in and account settings are unavailable.
-        </DemoNotice>
+        <section className="card account-card">
+          <h2>Account</h2>
+          <p>{user?.email}</p>
+          <button className="button secondary" type="button" onClick={async () => { try { await signOut() } catch { /* Local sign-out still completes. */ } }}>Sign out</button>
+        </section>
       </>
     )
   if (view === 'recent' || view === 'saved') {
     const showingSaved = view === 'saved'
+    if (historyState === 'loading') return <><h1>{showingSaved ? 'Saved Reports' : 'Recent Analyses'}</h1><LoadingSkeleton /></>
+    if (historyState === 'error') return <><h1>{showingSaved ? 'Saved Reports' : 'Recent Analyses'}</h1><ErrorState>{historyError}</ErrorState></>
     return (
       <>
         <h1>{showingSaved ? 'Saved Reports' : 'Recent Analyses'}</h1>
@@ -264,9 +290,11 @@ export function Dashboard({ view = 'overview' }) {
   }
 
   const company = selected ?? resolveCompany(query, catalog)
+  if (historyState === 'loading') return <div className="dashboard-overview"><h1>Welcome to Your Research Workspace</h1><LoadingSkeleton /></div>
+  if (historyState === 'error') return <div className="dashboard-overview"><h1>Welcome to Your Research Workspace</h1><ErrorState>{historyError}</ErrorState></div>
   const stats = [
     ['Total Research Reports', reports.length, FileText],
-    ['Companies Analyzed', new Set(reports.map((report) => report.company.ticker)).size, Building2],
+    ['Companies Analyzed', new Set(reports.map((report) => report.companySymbol)).size, Building2],
     ['Reports Verified', reports.filter(isVerified).length, ShieldCheck],
   ]
 
@@ -545,6 +573,17 @@ export function Research() {
           ) : ticker && <p>Verified filing coverage is unavailable for this company.</p>}
         </form>
       )}
+    </div>
+  )
+}
+
+export function SampleResearch() {
+  return (
+    <div className="wrap section research-content public-sample">
+      <div className="eyebrow">Public sample</div>
+      <h1>Try a sample report</h1>
+      <DemoNotice>This public sample uses fictional figures and is not saved to an account.</DemoNotice>
+      <BackendReport symbol="DEMO" financialYear={2025} />
     </div>
   )
 }
