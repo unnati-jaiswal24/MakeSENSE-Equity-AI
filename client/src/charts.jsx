@@ -38,9 +38,9 @@ function FinancialChart({ data, metric, color, compact = false }) {
           )}
           <Tooltip
             cursor={{ fill: 'var(--chart-hover)' }}
-            contentStyle={{ background: 'var(--white)', borderColor: 'var(--line)', borderRadius: 8 }}
+            contentStyle={{ background: 'var(--surface)', borderColor: 'var(--line)', borderRadius: 8 }}
             labelStyle={{ color: 'var(--ink)' }}
-            itemStyle={{ color: 'var(--navy)' }}
+            itemStyle={{ color: 'var(--accent)' }}
             formatter={(value) => [
               '₹' + value + ' crore',
               metric === 'income' ? 'Total income' : 'Net profit',
