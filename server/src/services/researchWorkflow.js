@@ -3,7 +3,7 @@ const path = require('node:path')
 
 const workflowDirectory = path.resolve(__dirname, '../../langgraph')
 const workflowScript = path.join(workflowDirectory, 'cli.py')
-const timeoutMs = 8000
+const timeoutMs = process.env.MAKESENSE_AI_DRAFT === '1' ? 60_000 : 8_000
 const maxOutputBytes = 1024 * 1024
 
 module.exports = function runResearchWorkflow(input) {

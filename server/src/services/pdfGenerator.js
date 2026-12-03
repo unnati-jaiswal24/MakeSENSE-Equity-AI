@@ -192,8 +192,12 @@ function render(doc, palette, report) {
     ? label + (value > 0 ? ' rose' : value < 0 ? ' fell' : ' held steady')
     : label + ' trend is unavailable')
   const takeaway = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(trends)
-  text(doc, palette, `Compared with the previous year, ${takeaway}. Valuation remains unknown.`,
-    margin, 752, width)
+    const approvedTakeaway = report.aiNarrative?.takeaway?.trim()
+  const summary = approvedTakeaway
+    ? `AI-written takeaway: ${approvedTakeaway}`
+    : `Compared with the previous year, ${takeaway}. Valuation remains unknown.`
+
+  text(doc, palette, summary, margin, 752, width)
 
 }
 
