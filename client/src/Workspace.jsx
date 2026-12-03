@@ -187,40 +187,43 @@ function BackendReport({ symbol, financialYear }) {
   }
 
   return (
-    <section className="card backend-sample-report" aria-labelledby="backend-sample-heading">
-      <div>
-        <span className="eyebrow">Backend integration</span>
-        <h2 id="backend-sample-heading">One-page PDF report</h2>
-        <p>{symbol === 'DEMO' ? 'Uses clearly labeled sample data.' : 'Uses audited consolidated filings for the selected financial year.'}</p>
+    <section className="pdf-report-panel" aria-labelledby="pdf-report-heading">
+      <div className="pdf-report-intro">
+        <h2 id="pdf-report-heading">One-page PDF report</h2>
+        <p>{symbol === 'DEMO' ? 'Uses clearly labeled sample data.' : 'Based on audited consolidated filings for the selected financial year.'}</p>
       </div>
-      <label>
-        PDF theme
-        <select
-          value={theme}
-          disabled={loading}
-          onChange={(event) => {
-            setTheme(event.target.value)
-            setError('')
-            setPdf(null)
-          }}
-        >
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </select>
-      </label>
-      <button className="button" type="button" onClick={generatePdf} disabled={loading}>
-        {loading ? 'Generating PDF…' : 'Generate Report'}
-      </button>
-      {loading && <p role="status">Waiting for the backend research workflow…</p>}
+      <div className="pdf-report-controls">
+        <label>
+          PDF theme
+          <select
+            value={theme}
+            disabled={loading}
+            onChange={(event) => {
+              setTheme(event.target.value)
+              setError('')
+              setPdf(null)
+            }}
+          >
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <button className="button" type="button" onClick={generatePdf} disabled={loading}>
+          <FileText size={19} aria-hidden="true" />
+          {loading ? 'Generating PDF…' : 'Generate PDF'}
+        </button>
+      </div>
+      <p className="pdf-report-status" role="status">
+        {loading ? 'Preparing your report…' : pdf ? 'Your one-page report is ready.' : ''}
+      </p>
       {error && <ErrorState>{error}</ErrorState>}
       {pdf && (
-        <div className="backend-pdf-result" aria-live="polite">
-          <p>Your one-page report is ready.</p>
-          <a className="text-link" href={pdf.url} target="_blank" rel="noreferrer">
-            <ExternalLink size={16} /> Open PDF
+        <div className="pdf-report-actions">
+          <a className="button secondary" href={pdf.url} target="_blank" rel="noreferrer">
+            <ExternalLink size={19} aria-hidden="true" /> Open PDF
           </a>
-          <a className="text-link" href={pdf.url} download={pdf.filename}>
-            <Download size={16} /> Download PDF
+          <a className="button" href={pdf.url} download={pdf.filename}>
+            <Download size={19} aria-hidden="true" /> Download PDF
           </a>
         </div>
       )}
@@ -386,7 +389,7 @@ export function Research() {
     setError('')
   }
   return (
-    <>
+    <div className="research-content">
       <div className="eyebrow">Research workspace</div>
       <h1>{run ? 'Research workflow preview' : 'Company Research'}</h1>
       <CatalogStatus status={status} />
@@ -542,6 +545,6 @@ export function Research() {
           ) : ticker && <p>Verified filing coverage is unavailable for this company.</p>}
         </form>
       )}
-    </>
+    </div>
   )
 }

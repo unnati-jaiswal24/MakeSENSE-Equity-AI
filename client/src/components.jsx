@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   Activity,
@@ -12,7 +12,9 @@ import {
   ListChecks,
   LoaderCircle,
   Menu,
+  Moon,
   Settings,
+  Sun,
   X,
 } from 'lucide-react'
 import { showcaseData } from './showcaseData'
@@ -39,6 +41,41 @@ const publicLinks = [
 ]
 const repository = 'https://github.com/unnati-jaiswal24/MakeSENSE-Equity-AI'
 
+const themePreference = 'makesense-site-theme'
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(themePreference) === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+  const dark = theme === 'dark'
+  const label = dark ? 'Switch website to light theme' : 'Switch website to dark theme'
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem(themePreference, theme)
+    } catch {
+      // The current page still applies the theme when storage is unavailable.
+    }
+  }, [theme])
+
+  return (
+    <button
+      type="button"
+      className="icon-button theme-toggle"
+      aria-label={label}
+      title={label}
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+    >
+      {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+    </button>
+  )
+}
+
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
@@ -47,7 +84,9 @@ export function Navbar() {
     <header className="navbar">
       <div className="wrap nav-inner">
         <Brand />
+        <ThemeToggle />
         <button
+          type="button"
           className="icon-button mobile-menu"
           aria-label={open ? 'Close navigation' : 'Open navigation'}
           aria-expanded={open}
