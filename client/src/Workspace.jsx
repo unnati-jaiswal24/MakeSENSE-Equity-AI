@@ -33,7 +33,7 @@ import { getResearchCompanies, requestResearchPdf } from './researchApi'
 
 export function WorkspaceLayout() {
   return (
-    <div className="wrap workspace">
+    <div className="workspace">
       <Sidebar />
       <div className="workspace-main min-w-0">
         <Outlet />
@@ -129,7 +129,7 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
   if (!reports.length)
     return (
       <EmptyState title={title}>
-        <p>{description ?? 'Start a sample analysis to see your first report.'}</p>
+        <p>{description ?? 'Choose a company to start your research.'}</p>
         <ButtonLink to="/research">Start Research</ButtonLink>
       </EmptyState>
     )
@@ -139,9 +139,7 @@ function ReportList({ reports, title = 'No reports here yet', description }) {
       {reports.map((report) => (
         <article className="card report-list-card" key={report.id}>
           <span className="pill">
-            {report.mode === 'demo'
-              ? 'Sample Preview'
-              : isVerified(report) ? 'Backend verified' : 'Unverified'}
+            {isVerified(report) ? 'Backend verified' : 'Unverified'}
           </span>
           <h3>{report.company.name}</h3>
           <p>{report.company.ticker} · {report.year} · {report.basis}</p>
@@ -235,7 +233,7 @@ export function Dashboard({ view = 'overview' }) {
   const [selected, setSelected] = useState(null)
   const { catalog, status } = useCompanyCatalog(view === 'overview')
   const navigate = useNavigate()
-  const reports = researchService.listReports()
+  const reports = researchService.listReports().filter((report) => report.mode !== 'demo')
   const savedIds = new Set(researchService.listSaved())
   const saved = reports.filter((report) => savedIds.has(report.id))
 
@@ -244,8 +242,7 @@ export function Dashboard({ view = 'overview' }) {
       <>
         <h1>Settings</h1>
         <DemoNotice>
-          Sample report history and saved reports are stored in this browser. Sign-in and
-          account settings are unavailable in the sample workspace.
+          Saved reports are stored in this browser. Sign-in and account settings are unavailable.
         </DemoNotice>
       </>
     )
@@ -272,7 +269,7 @@ export function Dashboard({ view = 'overview' }) {
 
   return (
     <div className="dashboard-overview">
-      <div className="eyebrow">Sample workspace</div>
+      <div className="eyebrow">Research workspace</div>
       <h1>Welcome to Your Research Workspace</h1>
       <form
         className="card form-card dashboard-search"
@@ -306,9 +303,6 @@ export function Dashboard({ view = 'overview' }) {
         <CatalogStatus status={status} />
       </form>
 
-      <p className="dashboard-demo-note">
-        Sample previews are stored in this browser. Filing-backed PDFs are available in Company Research.
-      </p>
       <dl className="grid-three dashboard-stats" aria-label="Workspace totals">
         {stats.map(([label, value, Icon]) => (
           <div className="card stat" key={label}>
